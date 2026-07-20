@@ -4,39 +4,48 @@ import mongoose from "mongoose";
 export const addExpense = async (req, res) => {
   try {
     if (!req.session.userId) {
-      return res.status(401).json({ message: "Unauthorized" });
+      return res.status(401).json({
+        message: "Unauthorized",
+      });
     }
 
     const {
       amount,
+      category,        // <-- NEW
       subCategory,
       date,
       paymentMethod,
     } = req.body;
 
-    const response = await fetch("http://127.0.0.1:5000/predict", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        description: subCategory,
-      }),
-    });
+    let finalCategory = category;
 
-    if (!response.ok) {
-      return res.status(500).json({
-        message: "Failed to predict category",
+    // Run ML only if category is not provided
+    if (!finalCategory || finalCategory.trim() === "") {
+
+      const response = await fetch("http://127.0.0.1:5000/predict", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          description: subCategory,
+        }),
       });
+
+      if (!response.ok) {
+        return res.status(500).json({
+          message: "Failed to predict category",
+        });
+      }
+
+      const prediction = await response.json();
+
+      finalCategory = prediction.category;
     }
-
-    const prediction = await response.json();
-
-    const category = prediction.category;
 
     const expense = new Expense({
       amount,
-      category,
+      category: finalCategory,
       subCategory,
       date,
       paymentMethod,
@@ -45,11 +54,12 @@ export const addExpense = async (req, res) => {
 
     await expense.save();
 
-    res.status(201).json(expense);
+    return res.status(201).json(expense);
 
   } catch (error) {
     console.error(error);
-    res.status(500).json({
+
+    return res.status(500).json({
       message: "Error while storing data",
     });
   }

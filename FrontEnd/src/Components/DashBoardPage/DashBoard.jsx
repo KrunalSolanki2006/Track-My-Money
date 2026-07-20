@@ -25,6 +25,7 @@ import { CommonContext } from "../../Context/CommonContext.jsx";
 import { ExpenseContext } from "../../Context/ExpenseContext.jsx";
 import { Menu, X } from "lucide-react";
 import TopExpense from "./TopExpense.jsx";
+import FloatingVoiceAssistant from "../VoiceAssistant/FloatingVoiceAssistant";
 
 function DashBoard() {
   const { totalExpense, loadingExpense } = useContext(ExpenseContext);
@@ -466,9 +467,15 @@ const getBudgetColor = (percent) => {
             )}
           </div>
         </div>
-      </div>
 
+        
+         <FloatingVoiceAssistant></FloatingVoiceAssistant>
+      </div>
+       
+       
       {showForm && <AddExpense id={null} onClose={closeForm} />}
+
+    
     </div>
   );
 }

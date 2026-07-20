@@ -11,6 +11,7 @@ import budgetRoutes from "./Routers/budgetRoutes.js";
 import AccountRoutes from "./Routers/accountRouters.js";
 import ProfileRoutes from "./Routers/myProfileRouters.js";
 import SavingRoutes from "./Routers/SavingRouters.js";
+import voiceRoutes from "./Routers/voiceRoutes.js";
 import { isAuthenticated } from "./Middleware/authMiddleware.js"
 
 const DB_PATH =
@@ -54,6 +55,8 @@ app.use("/api/expense", expenseRoutes);
 app.use("/api/budget", budgetRoutes);
 app.use("/api/profile", ProfileRoutes);
 app.use("/api/savingData",SavingRoutes);
+app.use("/api/voice",voiceRoutes);
+
 
 const PORT = 3000;
 
