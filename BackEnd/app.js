@@ -5,13 +5,16 @@ import session from "express-session";
 import MongoStore from "connect-mongo";
 import dotenv from "dotenv";
 dotenv.config();
+import path from "path";
+
+
 
 import expenseRoutes from "./Routers/expenseRoutes.js";
 import budgetRoutes from "./Routers/budgetRoutes.js";
 import AccountRoutes from "./Routers/accountRouters.js";
 import ProfileRoutes from "./Routers/myProfileRouters.js";
 import SavingRoutes from "./Routers/SavingRouters.js";
-import voiceRoutes from "./Routers/voiceRoutes.js";
+import aiRoutes from "./Routers/aiRoutes.js";
 import { isAuthenticated } from "./Middleware/authMiddleware.js"
 
 const DB_PATH =
@@ -41,7 +44,8 @@ app.use(session({
    cookie: {
       httpOnly: true,
     sameSite: "lax",
-    maxAge: 1000 * 60 * 60 * 24, // 1 day
+    maxAge: 1000 * 60 * 60 * 24 * 30, // 30 days
+
   },
 }));
 
@@ -50,12 +54,18 @@ app.use("/api/account", AccountRoutes);
 
 
 
-app.use(isAuthenticated);
+
 app.use("/api/expense", expenseRoutes);
 app.use("/api/budget", budgetRoutes);
 app.use("/api/profile", ProfileRoutes);
 app.use("/api/savingData",SavingRoutes);
-app.use("/api/voice",voiceRoutes);
+app.use("/api/ai",aiRoutes
+);
+
+app.use(
+    "/reports",
+    express.static(path.join(process.cwd(), "Reports"))
+);
 
 
 const PORT = 3000;

@@ -24,6 +24,7 @@ import {
   UserRound,
   LogOut,
 } from "lucide-react";
+import { FaRobot } from "react-icons/fa";
 
 function SideManu() {
   const { isLoggedIn, setIsLoggedIn, open, setOpen } =
@@ -162,6 +163,25 @@ function SideManu() {
                 >
                   <PiggyBank className="mr-3  w-5 h-5" />
                   Savings
+                </NavLink>
+              </li>
+
+              <li>
+                <NavLink
+                  to="/ai-assistant"
+                  className={({ isActive }) =>
+                    ` hover:translate-x-1 group flex items-center pl-6 p-2 m-2 rounded-xl text-lg font-semibold transition-all duration-200
+                ${
+                  isActive
+                    ? "bg-[#8365651A] dark:bg-[#83656533] text-[#6B4F4F] dark:text-[#F5F5F5] shadow-sm"
+                    : "text-[#111827] dark:text-[#D4D4D4]"
+                }`
+                  }
+                  onClick={() => setOpen(false)}
+                >
+                  <FaRobot
+                   className="mr-3  w-5 h-5" />
+                  AI Assistant
                 </NavLink>
               </li>
 

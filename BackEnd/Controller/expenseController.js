@@ -1,5 +1,6 @@
 import Expense from "../Models/expense.js";
 import mongoose from "mongoose";
+import { createExpense } from "../services/expenseService.js";
 
 export const addExpense = async (req, res) => {
   try {
@@ -11,56 +12,28 @@ export const addExpense = async (req, res) => {
 
     const {
       amount,
-      category,        // <-- NEW
+      category,
       subCategory,
       date,
       paymentMethod,
     } = req.body;
 
-    let finalCategory = category;
-
-    // Run ML only if category is not provided
-    if (!finalCategory || finalCategory.trim() === "") {
-
-      const response = await fetch("http://127.0.0.1:5000/predict", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          description: subCategory,
-        }),
-      });
-
-      if (!response.ok) {
-        return res.status(500).json({
-          message: "Failed to predict category",
-        });
-      }
-
-      const prediction = await response.json();
-
-      finalCategory = prediction.category;
-    }
-
-    const expense = new Expense({
+    const expense = await createExpense({
       amount,
-      category: finalCategory,
+      category,
       subCategory,
       date,
       paymentMethod,
       userId: req.session.userId,
     });
 
-    await expense.save();
-
     return res.status(201).json(expense);
 
   } catch (error) {
-    console.error(error);
+    console.error("Add Expense Error:", error);
 
     return res.status(500).json({
-      message: "Error while storing data",
+      message: error.message || "Error while storing expense",
     });
   }
 };

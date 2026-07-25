@@ -57,4 +57,8 @@ const AccountSchema = mongoose.Schema(
   }
 );
 
-export default mongoose.model("AccountData", AccountSchema);
+const Account =
+  mongoose.models.AccountData ||
+  mongoose.model("AccountData", AccountSchema);
+
+export default Account;
