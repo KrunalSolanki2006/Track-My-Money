@@ -1,167 +1,115 @@
-import {
-    COLORS,
-    FONTS,
-    FONT_SIZE
-} from "./theme.js";
+// Services/pdfUtils/header.js
+// ============================================================
+// Page Header Component — Exact User Specification
+// App Name "AI Expense Tracker": Soft Light Warm Tint (#6B4F4F)
+// Titles & Details: Professional Dark Slate (#0F172A / #64748B)
+// ============================================================
 
-import {
-    PAGE_WIDTH,
-    CONTENT_WIDTH,
-    MARGIN_LEFT,
-    POSITION
-} from "./layout.js";
+import path from "path";
+import { fileURLToPath } from "url";
+import { COLORS, FONTS } from "./theme.js";
+import { PAGE_WIDTH, MARGIN_LEFT, CONTENT_WIDTH } from "./layout.js";
 
-export default function drawHeader(doc, options = {}) {
+const __filename = fileURLToPath(import.meta.url);
+const __dirname  = path.dirname(__filename);
+const LOGO_PATH  = path.resolve(__dirname, "../../Assets/appicon.png");
 
+export default function drawHeader(doc, opts = {}) {
     const {
-        title = "Monthly Financial Report",
-        appName = "AI Expense Tracker",
-        userName = "User",
-        month = "",
+        reportTitle = "Monthly Financial Report",
+        userName    = "",
+        month       = "",
         generatedAt = "",
-        pageNumber = 1
-    } = options;
+        pageNumber  = 1,
+    } = opts;
 
-    const y = POSITION.HEADER_Y;
+    const startY = 25;
+    const logoSize = 34;
+    const rightX = PAGE_WIDTH - MARGIN_LEFT;
 
-    /*--------------------------------------------------
-        App Name
-    --------------------------------------------------*/
+    // ── 1. Logo (Left) ─────────────────────────────────────
+    try {
+        doc.image(LOGO_PATH, MARGIN_LEFT, startY, {
+            fit: [logoSize, logoSize],
+            align: "center",
+            valign: "center",
+        });
+    } catch (_) {
+        doc
+            .save()
+            .circle(MARGIN_LEFT + logoSize / 2, startY + logoSize / 2, logoSize / 2)
+            .fillColor(COLORS.primary)
+            .fill()
+            .restore();
+    }
 
+    // ── 2. App Name & Title (Left, beside logo) ────────────
+    const textStartX = MARGIN_LEFT + logoSize + 12;
+
+    // App Name in Soft Light Warm Tint (#6B4F4F)
     doc
         .font(FONTS.bold)
-        .fontSize(16)
-        .fillColor(COLORS.primary)
-        .text(
-            appName,
-            MARGIN_LEFT,
-            y
-        );
+        .fontSize(14)
+        .fillColor(COLORS.primary) // Soft Light Warm Tint #6B4F4F
+        .text("AI Expense Tracker", textStartX, startY);
 
-    /*--------------------------------------------------
-        Page Number
-    --------------------------------------------------*/
-
-    doc
-        .font(FONTS.bold)
-        .fontSize(11)
-        .fillColor(COLORS.textSecondary)
-        .text(
-            `Page ${pageNumber}`,
-            0,
-            y,
-            {
-                width: PAGE_WIDTH - MARGIN_LEFT,
-                align: "right"
-            }
-        );
-
-    /*--------------------------------------------------
-        Report Title
-    --------------------------------------------------*/
-
-    doc
-        .font(FONTS.bold)
-        .fontSize(22)
-        .fillColor(COLORS.text)
-        .text(
-            title,
-            MARGIN_LEFT,
-            y + 34
-        );
-
-    /*--------------------------------------------------
-        Divider
-    --------------------------------------------------*/
-
-    doc
-        .moveTo(
-            MARGIN_LEFT,
-            y + 70
-        )
-        .lineTo(
-            MARGIN_LEFT + CONTENT_WIDTH,
-            y + 70
-        )
-        .lineWidth(1)
-        .strokeColor(COLORS.border)
-        .stroke();
-
-    /*--------------------------------------------------
-        Prepared For
-    --------------------------------------------------*/
-
-    doc
-        .font(FONTS.bold)
-        .fontSize(11)
-        .fillColor(COLORS.text)
-        .text(
-            "Prepared For:",
-            MARGIN_LEFT,
-            y + 86
-        );
-
-    doc
-        .font(FONTS.regular)
-        .text(
-            userName,
-            MARGIN_LEFT + 90,
-            y + 86
-        );
-
-    /*--------------------------------------------------
-        Generated Date
-    --------------------------------------------------*/
-
-    doc
-        .font(FONTS.bold)
-        .text(
-            "Generated:",
-            MARGIN_LEFT,
-            y + 105
-        );
-
-    doc
-        .font(FONTS.regular)
-        .text(
-            generatedAt,
-            MARGIN_LEFT + 90,
-            y + 105
-        );
-
-    /*--------------------------------------------------
-        Month
-    --------------------------------------------------*/
-
+    // Report Title in Deep Slate Black (#0F172A)
     doc
         .font(FONTS.bold)
         .fontSize(12)
-        .fillColor(COLORS.primary)
-        .text(
-            month,
-            0,
-            y + 95,
-            {
-                width: PAGE_WIDTH - MARGIN_LEFT,
-                align: "right"
-            }
-        );
+        .fillColor(COLORS.title) // #0F172A
+        .text(reportTitle, textStartX, startY + 18);
 
-    /*--------------------------------------------------
-        Bottom Divider
-    --------------------------------------------------*/
-
+    // Prepared for in Slate Gray (#64748B)
     doc
-        .moveTo(
-            MARGIN_LEFT,
-            y + 132
-        )
-        .lineTo(
-            MARGIN_LEFT + CONTENT_WIDTH,
-            y + 132
-        )
-        .strokeColor(COLORS.border)
-        .lineWidth(1)
-        .stroke();
+        .font(FONTS.regular)
+        .fontSize(9)
+        .fillColor(COLORS.textSecondary) // #64748B
+        .text(`Prepared for: ${userName || "User"}`, textStartX, startY + 33);
 
+    // ── 3. Meta Details (Right) ────────────────────────────
+    if (month) {
+        doc
+            .font(FONTS.bold)
+            .fontSize(10)
+            .fillColor(COLORS.title)
+            .text(month, 0, startY + 2, {
+                width: rightX,
+                align: "right",
+            });
+    }
+
+    if (generatedAt) {
+        doc
+            .font(FONTS.regular)
+            .fontSize(9)
+            .fillColor(COLORS.textSecondary)
+            .text(`Generated: ${generatedAt}`, 0, startY + 16, {
+                width: rightX,
+                align: "right",
+            });
+    }
+
+    // Page Number in Slate Gray (#64748B)
+    doc
+        .font(FONTS.bold)
+        .fontSize(9)
+        .fillColor(COLORS.textSecondary) // #64748B
+        .text(`Page ${pageNumber} of 3`, 0, startY + 30, {
+            width: rightX,
+            align: "right",
+        });
+
+    // ── 4. Thin Divider Below Header ───────────────────────
+    const dividerY = startY + 48;
+    doc
+        .save()
+        .moveTo(MARGIN_LEFT, dividerY)
+        .lineTo(MARGIN_LEFT + CONTENT_WIDTH, dividerY)
+        .strokeColor(COLORS.border) // #E2E8F0
+        .lineWidth(0.75)
+        .stroke()
+        .restore();
+
+    return dividerY + 18; // Returns Y start position for page body (~91)
 }

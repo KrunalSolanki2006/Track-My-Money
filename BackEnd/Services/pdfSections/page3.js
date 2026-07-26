@@ -1,324 +1,289 @@
 // Services/pdfSections/page3.js
+// ============================================================
+// PAGE 3 — Review, Recommendations & Hero Health Score
+// Features: Dynamic multi-line height bullet calculation,
+// checklist style □ for Goals, HERO health score
+// ============================================================
 
+import path from "path";
+import { fileURLToPath } from "url";
 import drawHeader from "../pdfUtils/header.js";
 import drawFooter from "../pdfUtils/footer.js";
-
-import { drawCard } from "../pdfUtils/card.js";
-
+import { drawCard, drawAccentCard } from "../pdfUtils/card.js";
+import { drawSectionLabel } from "../pdfUtils/section.js";
+import { drawBulletList, drawGoalList, drawNumberedList } from "../pdfUtils/list.js";
 import {
     drawHeading,
-    drawBody,
-    drawMuted,
-    drawKPIValue
+    drawCaption,
 } from "../pdfUtils/styles.js";
-
 import {
     MARGIN_LEFT,
     CONTENT_WIDTH,
-    PAGE_WIDTH,
+    GAP_SECTION,
     GRID,
-    GAP_X
+    COL_RIGHT,
 } from "../pdfUtils/layout.js";
+import { COLORS, FONTS } from "../pdfUtils/theme.js";
 
-import {
-    formatDate
-} from "../pdfUtils/formatter.js";
+const __filename = fileURLToPath(import.meta.url);
+const __dirname  = path.dirname(__filename);
+const LOGO_PATH  = path.resolve(__dirname, "../../Assets/appicon.png");
 
-import { COLORS } from "../pdfUtils/theme.js";
+function safeStr(val, fallback = "-") {
+    return (val != null && String(val).trim() !== "") ? String(val) : fallback;
+}
+
+function safeArr(val) {
+    return Array.isArray(val) ? val : [];
+}
 
 export default function generatePage3(doc, reportData) {
 
-    drawHeader(doc, {
-        title: "Financial Review & Recommendations",
-        pageNumber: 3,
-        month: reportData.month,
-        userName: reportData.userName
+    // ── 1. Header ───────────────────────────────────────────
+    const yStart = drawHeader(doc, {
+        reportTitle: "Review & Recommendations",
+        userName:    safeStr(reportData.userName),
+        month:       safeStr(reportData.month),
+        generatedAt: safeStr(reportData.generatedAt),
+        pageNumber:  3,
     });
 
-    let y = 120;
+    let y = yStart; // ~91
 
-    /* =====================================================
-                OVERALL FINANCIAL REVIEW
-    ===================================================== */
+    const isNoData = !reportData.totalTransactions || reportData.totalTransactions === 0;
 
-    drawHeading(doc, "Overall Financial Review", MARGIN_LEFT, y);
+    // ── 2. Strengths & Concerns (Dynamic Height 2-Column) ───
+    const halfW = GRID.TWO.width; // ~248.64
+    const textW = halfW - 28;
 
+    const strengths = isNoData
+        ? ["Account created & ready for logging"]
+        : safeArr(reportData.strengths).slice(0, 3);
+
+    const concerns = isNoData
+        ? ["No transaction activity recorded yet"]
+        : safeArr(reportData.concerns).slice(0, 3);
+
+    // Measure exact heights needed for strengths and concerns text
+    doc.font(FONTS.regular).fontSize(10);
+
+    const strHeights = strengths.map(s => doc.heightOfString(s, { width: textW, lineGap: 2 }));
+    const conHeights = concerns.map(c => doc.heightOfString(c, { width: textW, lineGap: 2 }));
+
+    const totalStrH = strHeights.reduce((a, b) => a + b, 0) + (strengths.length - 1) * 8;
+    const totalConH = conHeights.reduce((a, b) => a + b, 0) + (concerns.length - 1) * 8;
+
+    const assessH = Math.max(125, Math.max(totalStrH, totalConH) + 36);
+
+    // Left Column: Financial Strengths (Green Accent Border #22C55E)
+    drawAccentCard(doc, MARGIN_LEFT, y, halfW, assessH, COLORS.success);
+    drawHeading(doc, "Financial Strengths", MARGIN_LEFT + 14, y + 10, COLORS.success);
+
+    if (strengths.length > 0) {
+        drawBulletList(doc, strengths, MARGIN_LEFT + 14, y + 30, {
+            width:       halfW - 28,
+            itemGap:     8,
+            bulletColor: COLORS.success,
+            fontSize:    10,
+        });
+    } else {
+        drawCaption(doc, "No specific strengths logged for this period.", MARGIN_LEFT + 14, y + 30);
+    }
+
+    // Right Column: Areas of Concern (Red Accent Border #EF4444)
+    const rightX = COL_RIGHT;
+    drawAccentCard(doc, rightX, y, halfW, assessH, COLORS.danger);
+    drawHeading(doc, "Areas of Concern", rightX + 14, y + 10, COLORS.danger);
+
+    if (concerns.length > 0) {
+        drawBulletList(doc, concerns, rightX + 14, y + 30, {
+            width:       halfW - 28,
+            itemGap:     8,
+            bulletColor: COLORS.danger,
+            fontSize:    10,
+        });
+    } else {
+        drawCaption(doc, "No areas of concern identified.", rightX + 14, y + 30);
+    }
+
+    y += assessH + 18; // ~234
+
+    // ── 3. Personalized Recommendations (Blue Bordered Card) ─
+    drawSectionLabel(doc, "Personalized Recommendations", MARGIN_LEFT, y);
     y += 22;
 
-    const reviewCardHeight = 140;
+    const recommendations = isNoData
+        ? [
+            "Start logging daily transactions to build personalized analytics",
+            "Set up category budget thresholds for major spending areas",
+            "Review monthly reports regularly to improve financial health",
+          ]
+        : safeArr(reportData.recommendations).slice(0, 4);
 
-    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, reviewCardHeight);
+    const recW = CONTENT_WIDTH - 32;
+    doc.font(FONTS.regular).fontSize(10);
+    const recHeights = recommendations.map(r => doc.heightOfString(r, { width: recW, lineGap: 2 }));
+    const totalRecH = recHeights.reduce((a, b) => a + b, 0) + (recommendations.length - 1) * 8;
+    const recH = Math.max(54, totalRecH + 24);
 
-    drawBody(
-        doc,
-        reportData.overallReview ||
-            "Your expenses remained under control during this month with balanced spending across essential categories. Continued discipline in the coming month should further strengthen your overall financial position.",
-        MARGIN_LEFT + 22,
-        y + 22,
-        {
-            width: CONTENT_WIDTH - 44,
-            align: "justify",
-            lineGap: 4
-        }
-    );
+    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, recH, {
+        borderColor: COLORS.primary,
+        shadow: true,
+    });
 
-    y += reviewCardHeight + 28;
+    drawNumberedList(doc, recommendations, MARGIN_LEFT + 16, y + 12, {
+        width:    CONTENT_WIDTH - 32,
+        itemGap:  8,
+        fontSize: 10,
+    });
 
-    /* =====================================================
-                FINANCIAL ASSESSMENT
-    ===================================================== */
+    y += recH + 18;
 
-    drawHeading(doc, "Financial Assessment", MARGIN_LEFT, y);
-
+    // ── 4. Goals for Next Month (Checklist Style □) ────────
+    drawSectionLabel(doc, "Actionable Goals", MARGIN_LEFT, y);
     y += 22;
 
-    const assessmentCardHeight = 190;
-    const cardWidth = GRID.TWO_COLUMNS.width;
-    const rightX = MARGIN_LEFT + cardWidth + GAP_X;
+    const goals = safeArr(reportData.goals).length > 0
+        ? safeArr(reportData.goals).slice(0, 4)
+        : [
+            "Reduce Food & Dining expense by 10%",
+            "Increase monthly savings allocation",
+            "Track daily budget consistency",
+            "Spend less on discretionary dining out",
+          ];
 
-    /* -------------------- Strengths -------------------- */
+    const goalW = CONTENT_WIDTH - 32;
+    doc.font(FONTS.regular).fontSize(10);
+    const goalHeights = goals.map(g => doc.heightOfString(g, { width: goalW, lineGap: 2 }));
+    const totalGoalH = goalHeights.reduce((a, b) => a + b, 0) + (goals.length - 1) * 8;
+    const goalH = Math.max(54, totalGoalH + 24);
 
-    drawCard(doc, MARGIN_LEFT, y, cardWidth, assessmentCardHeight);
+    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, goalH, { shadow: true });
 
-    drawHeading(doc, "Financial Strengths", MARGIN_LEFT + 20, y + 18);
-
-    let sy = y + 52;
-
-    const strengths = (reportData.strengths || []).slice(0, 5);
-
-    strengths.forEach(item => {
-
-        drawBody(
-            doc,
-            `•  ${item}`,
-            MARGIN_LEFT + 22,
-            sy,
-            { width: cardWidth - 44 }
-        );
-
-        sy += 27;
+    drawGoalList(doc, goals, MARGIN_LEFT + 16, y + 12, {
+        width:    CONTENT_WIDTH - 32,
+        itemGap:  8,
+        fontSize: 10,
     });
 
-    /* -------------------- Concerns -------------------- */
+    y += goalH + 18;
 
-    drawCard(doc, rightX, y, cardWidth, assessmentCardHeight);
+    // ── 5. HERO Financial Health Score ─────────────────────
+    const heroH = 108;
+    const score = isNoData ? 100 : Number(reportData.healthScore) || 0;
 
-    drawHeading(doc, "Areas of Concern", rightX + 20, y + 18);
+    let statusText = "Good Standing";
+    let statusColor = COLORS.primary;
+    let explanation = "Your score reflects sound spending control with room for budget optimization.";
 
-    let cy = y + 52;
-
-    const concerns = (reportData.concerns || []).slice(0, 5);
-
-    concerns.forEach(item => {
-
-        drawBody(
-            doc,
-            `•  ${item}`,
-            rightX + 22,
-            cy,
-            { width: cardWidth - 44 }
-        );
-
-        cy += 27;
-    });
-
-    y += assessmentCardHeight + 28;
-
-    /* =====================================================
-                PERSONALIZED RECOMMENDATIONS
-    ===================================================== */
-
-    drawHeading(doc, "Personalized Recommendations", MARGIN_LEFT, y);
-
-    y += 22;
-
-    const recommendations = (reportData.recommendations || []).slice(0, 5);
-    const recommendationsCardHeight = 30 + recommendations.length * 26;
-
-    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, recommendationsCardHeight);
-
-    let ry = y + 22;
-
-    recommendations.forEach(item => {
-
-        drawBody(
-            doc,
-            `•  ${item}`,
-            MARGIN_LEFT + 22,
-            ry,
-            { width: CONTENT_WIDTH - 44 }
-        );
-
-        ry += 26;
-    });
-
-    y += recommendationsCardHeight + 28;
-
-    /* =====================================================
-                FINANCIAL GOALS
-    ===================================================== */
-
-    drawHeading(doc, "Financial Goals For Next Month", MARGIN_LEFT, y);
-
-    y += 22;
-
-    const goals = (reportData.goals || []).slice(0, 4);
-    const goalsCardHeight = 30 + goals.length * 26;
-
-    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, goalsCardHeight);
-
-    let gy = y + 22;
-
-    goals.forEach(goal => {
-
-        drawBody(
-            doc,
-            `☐  ${goal}`,
-            MARGIN_LEFT + 22,
-            gy,
-            { width: CONTENT_WIDTH - 44 }
-        );
-
-        gy += 26;
-    });
-
-    y += goalsCardHeight + 28;
-
-    /* =====================================================
-                FINANCIAL HEALTH SCORE
-    ===================================================== */
-
-    const healthCardHeight = 150;
-
-    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, healthCardHeight);
-
-    const score = reportData.healthScore || 0;
-
-    let status = "Excellent";
-    let statusColor = COLORS.success;
-    let explanation =
-        "This score reflects consistently disciplined spending, timely tracking, and a well-balanced budget across categories.";
-
-    if (score < 80) {
-        status = "Good";
+    if (score >= 80) {
+        statusText  = "Excellent";
+        statusColor = COLORS.success;
+        explanation = "Outstanding financial discipline! You are maintaining optimal category control and budget adherence.";
+    } else if (score >= 60) {
+        statusText  = "Good";
         statusColor = COLORS.warning;
-        explanation =
-            "This score reflects generally sound financial habits, with some categories that could benefit from closer attention.";
-    }
-
-    if (score < 60) {
-        status = "Needs Improvement";
+        explanation = "Balanced spending habits. Focus on reducing peak category expenses to achieve an optimal score.";
+    } else {
+        statusText  = "Needs Improvement";
         statusColor = COLORS.danger;
-        explanation =
-            "This score suggests spending patterns that may need adjustment to build stronger long-term financial stability.";
+        explanation = "Spending exceeded target parameters. Implementing recommended budget caps will restore optimal health.";
     }
 
-    drawMuted(
-        doc,
-        "Financial Health Score",
-        MARGIN_LEFT,
-        y + 18,
-        {
+    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, heroH, { shadow: true });
+
+    // Section Label (Centered)
+    doc
+        .font(FONTS.bold)
+        .fontSize(11)
+        .fillColor(COLORS.textSecondary)
+        .text("FINANCIAL HEALTH SCORE", MARGIN_LEFT, y + 10, {
             width: CONTENT_WIDTH,
-            align: "center"
-        }
-    );
+            align: "center",
+        });
+
+    // Score (Hero 36px Bold)
+    doc
+        .font(FONTS.bold)
+        .fontSize(36)
+        .fillColor(statusColor)
+        .text(`${score} / 100`, MARGIN_LEFT, y + 26, {
+            width: CONTENT_WIDTH,
+            align: "center",
+            lineBreak: false,
+        });
+
+    // Status Badge (Centered)
+    const badgeW = 120;
+    const badgeX = MARGIN_LEFT + (CONTENT_WIDTH - badgeW) / 2;
+    const badgeY = y + 66;
 
     doc
-        .font("Helvetica-Bold")
-        .fontSize(34)
+        .save()
+        .roundedRect(badgeX, badgeY, badgeW, 18, 9)
         .fillColor(statusColor)
+        .fill()
+        .restore();
+
+    doc
+        .font(FONTS.bold)
+        .fontSize(9)
+        .fillColor(COLORS.white)
+        .text(statusText, badgeX, badgeY + 4, {
+            width: badgeW,
+            align: "center",
+        });
+
+    // Short Explanation underneath
+    doc
+        .font(FONTS.regular)
+        .fontSize(9)
+        .fillColor(COLORS.textSecondary)
+        .text(explanation, MARGIN_LEFT + 20, y + 90, {
+            width:     CONTENT_WIDTH - 40,
+            align:     "center",
+            lineBreak: false,
+            ellipsis:  true,
+        });
+
+    y += heroH + 14;
+
+    // ── 6. Thank You Section (Centered, Logo, Professional Message) ──
+    const thankY = y + 2;
+    const thankLogoSize = 24;
+
+    try {
+        doc.image(LOGO_PATH, MARGIN_LEFT + (CONTENT_WIDTH - thankLogoSize) / 2, thankY, {
+            fit: [thankLogoSize, thankLogoSize],
+            align: "center",
+        });
+    } catch (_) {}
+
+    doc
+        .font(FONTS.bold)
+        .fontSize(12)
+        .fillColor(COLORS.title)
+        .text(`Thank You, ${safeStr(reportData.userName, "User")}!`, MARGIN_LEFT, thankY + 28, {
+            width: CONTENT_WIDTH,
+            align: "center",
+        });
+
+    doc
+        .font(FONTS.regular)
+        .fontSize(9.5)
+        .fillColor(COLORS.textSecondary)
         .text(
-            `${score} / 100`,
-            MARGIN_LEFT,
-            y + 38,
+            "Thank you for choosing AI Expense Tracker. Regular tracking empowers smarter financial decisions. " +
+            "Log your transactions consistently to continue optimizing your monthly budget performance.",
+            MARGIN_LEFT + 30, thankY + 44,
             {
-                width: CONTENT_WIDTH,
-                align: "center"
+                width:     CONTENT_WIDTH - 60,
+                align:     "center",
+                lineGap:   2,
+                lineBreak: false,
             }
         );
 
-    doc
-        .font("Helvetica-Bold")
-        .fontSize(14)
-        .fillColor(statusColor)
-        .text(
-            status,
-            MARGIN_LEFT,
-            y + 78,
-            {
-                width: CONTENT_WIDTH,
-                align: "center"
-            }
-        );
-
-    doc.fillColor(COLORS.text || "#111827");
-
-    drawBody(
-        doc,
-        explanation,
-        MARGIN_LEFT + 40,
-        y + 102,
-        {
-            width: CONTENT_WIDTH - 80,
-            align: "center"
-        }
-    );
-
-    y += healthCardHeight + 28;
-
-    /* =====================================================
-                CLOSING MESSAGE
-    ===================================================== */
-
-    const closingCardHeight = 110;
-
-    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, closingCardHeight);
-
-    drawHeading(
-        doc,
-        "Thank You For Using AI Expense Tracker",
-        MARGIN_LEFT + 22,
-        y + 20
-    );
-
-    drawBody(
-        doc,
-        `Thank you, ${reportData.userName}, for trusting AI Expense Tracker with your monthly financial review. ` +
-        "We encourage you to keep tracking your expenses consistently, as regular data helps build a clearer picture of your habits over time. " +
-        "As more of your data is collected, future reports will become increasingly personalized and insightful, helping you make smarter financial decisions each month.",
-        MARGIN_LEFT + 22,
-        y + 48,
-        {
-            width: CONTENT_WIDTH - 44,
-            align: "justify",
-            lineGap: 4
-        }
-    );
-
-    y += closingCardHeight + 25;
-
-    /* =====================================================
-                REPORT INFO
-    ===================================================== */
-
-    drawMuted(
-        doc,
-        `Prepared For : ${reportData.userName}`,
-        MARGIN_LEFT,
-        y
-    );
-
-    drawMuted(
-        doc,
-        `Generated : ${formatDate(reportData.generatedAt)}`,
-        PAGE_WIDTH - 180,
-        y
-    );
-
-    /* =====================================================
-                FOOTER
-    ===================================================== */
-
+    // ── 7. Footer ───────────────────────────────────────────
     drawFooter(doc, 3);
 }

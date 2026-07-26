@@ -1,6 +1,7 @@
 import { generateMonthlyReport } from "./reportService.js";
 import { generateMonthlyReportAnalysis } from "./recommendationService.js";
 import { generateReportPDF } from "./reportGenerator.js";
+import { resolveDateRange } from "../Utils/dateRangeResolver.js";
 
 export const executeReportAction = async (action, userId) => {
 
@@ -11,10 +12,37 @@ export const executeReportAction = async (action, userId) => {
             try {
 
                 // ======================================
+                // Resolve Time Period
+                // ======================================
+
+                const dateRange = resolveDateRange(action.timePeriod || null);
+
+                // ======================================
+                // Detect yearly report request
+                // ======================================
+
+                if (
+                    action.timePeriod?.type === "specific_year" ||
+                    action.timePeriod?.type === "current_year"
+                ) {
+                    return {
+                        success: false,
+                        action: "MONTHLY_REPORT",
+                        message:
+                            `📊 Yearly reports are not yet supported. ` +
+                            `Please specify a month — for example, ` +
+                            `"Generate report for January ${action.timePeriod.year || new Date().getFullYear()}".`,
+                    };
+                }
+
+                // ======================================
                 // Generate Report Data
                 // ======================================
 
-                const reportData = await generateMonthlyReport(userId);
+                const reportData = await generateMonthlyReport(
+                    userId,
+                    dateRange
+                );
 
                 // ======================================
                 // Generate AI Analysis
@@ -44,7 +72,7 @@ export const executeReportAction = async (action, userId) => {
 
                     action: "MONTHLY_REPORT",
 
-                    message: "Monthly report generated successfully.",
+                    message: `📄 Report for **${dateRange.label}** generated successfully.`,
 
                     report: finalReport,
 
@@ -62,7 +90,7 @@ export const executeReportAction = async (action, userId) => {
 
                     action: "MONTHLY_REPORT",
 
-                    message: "Failed to generate monthly report."
+                    message: "Failed to generate report. Please try again."
 
                 };
 

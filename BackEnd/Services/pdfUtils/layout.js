@@ -1,211 +1,98 @@
 // Services/pdfUtils/layout.js
+// ============================================================
+// Layout Constants & Grid System — Exact User Specification
+// Margins: 40 | Section Gap: 28 | Card Gap: 18 | Card Padding: 18
+// ============================================================
 
 import { PAGE, SPACING } from "./theme.js";
 
-/* ==========================================================
-   PAGE
-========================================================== */
+export const PAGE_WIDTH     = PAGE.width;     // 595.28 pts (A4)
+export const PAGE_HEIGHT    = PAGE.height;    // 841.89 pts (A4)
 
-export const PAGE_WIDTH = PAGE.width;
-export const PAGE_HEIGHT = PAGE.height;
+export const MARGIN_LEFT    = SPACING.margin; // 40
+export const MARGIN_RIGHT   = SPACING.margin; // 40
+export const MARGIN_TOP     = SPACING.margin;
+export const MARGIN_BOTTOM  = SPACING.margin;
 
-export const MARGIN_LEFT = PAGE.marginX;
-export const MARGIN_RIGHT = PAGE.marginX;
-export const MARGIN_TOP = PAGE.marginTop;
-export const MARGIN_BOTTOM = PAGE.marginBottom;
+/** Full usable content width */
+export const CONTENT_WIDTH  = PAGE_WIDTH - MARGIN_LEFT - MARGIN_RIGHT; // 515.28
 
-export const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_LEFT - MARGIN_RIGHT;
+/** Gaps */
+export const GAP_SECTION    = SPACING.sectionGap; // 28
+export const GAP_X          = SPACING.cardGap;    // 18
+export const CARD_PADDING   = SPACING.cardPadding;// 18
 
-export const CONTENT_HEIGHT = PAGE_HEIGHT - MARGIN_TOP - MARGIN_BOTTOM;
-
-/* ==========================================================
-   GAPS
-========================================================== */
-
-export const GAP_X = 16;
-export const GAP_Y = 16;
-
-export const SECTION_GAP = 24;
-
-/* ==========================================================
-   GRID SYSTEM
-========================================================== */
+/** Grid Columns */
 export const GRID = {
-  TWO_COLUMNS: {
-    width: (CONTENT_WIDTH - GAP_X) / 2,
-  },
-
-  THREE_COLUMNS: {
-    width: (CONTENT_WIDTH - GAP_X * 2) / 3,
-  },
-
-  FOUR_COLUMNS: {
-    width: (CONTENT_WIDTH - GAP_X * 3) / 4,
-  },
+    TWO: {
+        width: (CONTENT_WIDTH - GAP_X) / 2,        // ~248.64
+    },
+    THREE: {
+        width: (CONTENT_WIDTH - GAP_X * 2) / 3,    // ~159.76
+    },
+    FOUR: {
+        width: (CONTENT_WIDTH - GAP_X * 3) / 4,    // ~115.32
+    },
 };
-/* ==========================================================
-   KPI CARDS
-========================================================== */
 
+/** Precomputed Card Sizes */
 export const KPI_CARD = {
-  width: GRID.FOUR_COLUMNS.width,
-
-  height: 82,
+    width:  GRID.FOUR.width,
+    height: 92,
 };
 
-/* ==========================================================
-   NORMAL CARDS
-========================================================== */
-
-export const SMALL_CARD = {
-  width: GRID.TWO_COLUMNS.width,
-
-  height: 120,
+export const HALF_CARD = {
+    width:  GRID.TWO.width,
 };
 
-export const MEDIUM_CARD = {
-  width: GRID.TWO_COLUMNS.width,
-
-  height: 180,
+export const FULL_CARD = {
+    width:  CONTENT_WIDTH,
 };
 
-export const LARGE_CARD = {
-  width: CONTENT_WIDTH,
-
-  height: 220,
-};
-
-/* ==========================================================
-   TABLES
-========================================================== */
-
-export const TABLE = {
-  width: CONTENT_WIDTH,
-
-  rowHeight: 28,
-
-  headerHeight: 30,
-};
-
-/* ==========================================================
-   CHARTS
-========================================================== */
-
-export const PIE_CHART = {
-  width: GRID.TWO_COLUMNS.width,
-
-  height: 220,
-};
-
-export const BAR_CHART = {
-  width: CONTENT_WIDTH,
-
-  height: 220,
-};
-
-/* ==========================================================
-   FIXED PAGE POSITIONS
-========================================================== */
-
-export const POSITION = {
-  HEADER_Y: 40,
-
-  SUMMARY_Y: 140,
-
-  KPI_Y: 360,
-
-  HIGHLIGHT_Y: 470,
-
-  CONTENT_Y: 120,
-
-  FOOTER_Y: PAGE_HEIGHT - 35,
-};
-
-/* ==========================================================
-   COLUMN POSITIONS
-========================================================== */
-
-export const X = {
-  LEFT: MARGIN_LEFT,
-
-  RIGHT: MARGIN_LEFT + GRID.TWO_COLUMNS.width + GAP_X,
-};
-
-/* ==========================================================
-   KPI X POSITIONS
-========================================================== */
+/** X positions for grid columns */
+export const COL_LEFT  = MARGIN_LEFT;
+export const COL_RIGHT = MARGIN_LEFT + GRID.TWO.width + GAP_X;
 
 export const KPI_X = [
-  MARGIN_LEFT,
-
-  MARGIN_LEFT + KPI_CARD.width + GAP_X,
-
-  MARGIN_LEFT + (KPI_CARD.width + GAP_X) * 2,
-
-  MARGIN_LEFT + (KPI_CARD.width + GAP_X) * 3,
+    MARGIN_LEFT,
+    MARGIN_LEFT + (KPI_CARD.width + GAP_X),
+    MARGIN_LEFT + (KPI_CARD.width + GAP_X) * 2,
+    MARGIN_LEFT + (KPI_CARD.width + GAP_X) * 3,
 ];
 
-/* ==========================================================
-   HELPERS
-========================================================== */
+export const COL3_X = [
+    MARGIN_LEFT,
+    MARGIN_LEFT + GRID.THREE.width + GAP_X,
+    MARGIN_LEFT + (GRID.THREE.width + GAP_X) * 2,
+];
 
-export function nextRow(y, height) {
-  return y + height + GAP_Y;
+export function nextY(y, height, gap = GAP_SECTION) {
+    return y + height + gap;
 }
 
-export function nextColumn(x, width) {
-  return x + width + GAP_X;
+export function centerInside(containerX, containerWidth, blockWidth) {
+    return containerX + (containerWidth - blockWidth) / 2;
 }
-
-export function centerX(width) {
-  return (PAGE_WIDTH - width) / 2;
-}
-
-export function centerY(height) {
-  return (PAGE_HEIGHT - height) / 2;
-}
-
-/* ==========================================================
-   EXPORT
-========================================================== */
 
 export default {
-  PAGE_WIDTH,
-  PAGE_HEIGHT,
-
-  CONTENT_WIDTH,
-  CONTENT_HEIGHT,
-
-  MARGIN_LEFT,
-  MARGIN_RIGHT,
-  MARGIN_TOP,
-  MARGIN_BOTTOM,
-
-  GAP_X,
-  GAP_Y,
-  SECTION_GAP,
-
-  GRID,
-
-  KPI_CARD,
-
-  SMALL_CARD,
-  MEDIUM_CARD,
-  LARGE_CARD,
-
-  TABLE,
-
-  PIE_CHART,
-  BAR_CHART,
-
-  POSITION,
-
-  X,
-
-  KPI_X,
-
-  nextRow,
-  nextColumn,
-  centerX,
-  centerY,
+    PAGE_WIDTH,
+    PAGE_HEIGHT,
+    MARGIN_LEFT,
+    MARGIN_RIGHT,
+    MARGIN_TOP,
+    MARGIN_BOTTOM,
+    CONTENT_WIDTH,
+    GAP_SECTION,
+    GAP_X,
+    CARD_PADDING,
+    GRID,
+    KPI_CARD,
+    HALF_CARD,
+    FULL_CARD,
+    COL_LEFT,
+    COL_RIGHT,
+    KPI_X,
+    COL3_X,
+    nextY,
+    centerInside,
 };

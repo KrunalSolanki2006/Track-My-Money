@@ -1,217 +1,78 @@
+// Services/pdfUtils/progress.js
+// ============================================================
+// Premium Progress Bar Component — Exact User Specification
+// Thin rounded progress bar, blue fill (#2563EB), gray background (#E5E7EB),
+// percentage aligned right.
+// ============================================================
+
 import { COLORS, FONTS } from "./theme.js";
 
-/* ==========================================================
-    Basic Progress Bar
-========================================================== */
+/** Horizontal Progress Bar */
+export function drawProgressBar(doc, x, y, width, percentage, opts = {}) {
+    const {
+        trackColor = COLORS.progressTrack, // #E5E7EB
+        fillColor  = COLORS.progressFill,  // #2563EB
+        height     = 8,
+        radius     = 4,
+    } = opts;
 
-export function drawProgressBar(
-    doc,
-    x,
-    y,
-    width,
-    percentage,
-    color = COLORS.primary
-) {
+    const pct         = Math.max(0, Math.min(100, Number(percentage) || 0));
+    const filledWidth = Math.max(0, (width * pct) / 100);
 
-    const height = 10;
-
-    const value = Math.max(
-        0,
-        Math.min(100, percentage)
-    );
-
-    // Background
-
+    // Track
     doc
         .save()
-        .roundedRect(
-            x,
-            y,
-            width,
-            height,
-            5
-        )
-        .fill(COLORS.gray200);
+        .roundedRect(x, y, width, height, radius)
+        .fillColor(trackColor)
+        .fill()
+        .restore();
 
-    // Filled
-
-    doc
-        .roundedRect(
-            x,
-            y,
-            (width * value) / 100,
-            height,
-            5
-        )
-        .fill(color);
-
-    doc.restore();
-
+    // Filled portion
+    if (filledWidth > 1) {
+        doc
+            .save()
+            .roundedRect(x, y, filledWidth, height, radius)
+            .fillColor(fillColor)
+            .fill()
+            .restore();
+    }
 }
 
-/* ==========================================================
-    Progress With Label
-========================================================== */
+/** Labeled Progress Bar Row (Payment Method) */
+export function drawLabeledProgressBar(doc, label, percentage, x, y, barWidth, fillColor = COLORS.primary) {
+    const pct = Math.max(0, Math.min(100, Number(percentage) || 0));
 
-export function drawLabeledProgressBar(
-    doc,
-    label,
-    percentage,
-    x,
-    y,
-    width = 180,
-    color = COLORS.primary
-) {
-
+    // Label — Left (10px)
     doc
         .font(FONTS.regular)
         .fontSize(10)
-        .fillColor(COLORS.text)
-        .text(
-            label,
-            x,
-            y
-        );
+        .fillColor(COLORS.title)
+        .text(label, x, y, { lineBreak: false });
 
+    // Percentage — Right (10px Bold)
     doc
         .font(FONTS.bold)
         .fontSize(10)
-        .fillColor(COLORS.text)
-        .text(
-            `${percentage.toFixed(1)}%`,
-            x + width + 15,
-            y
-        );
+        .fillColor(COLORS.primary)
+        .text(`${pct.toFixed(1)}%`, x, y, {
+            width:     barWidth,
+            align:     "right",
+            lineBreak: false,
+        });
 
-    drawProgressBar(
-        doc,
-        x,
-        y + 16,
-        width,
-        percentage,
-        color
-    );
+    // Thin rounded bar below
+    const barY = y + 16;
+    drawProgressBar(doc, x, barY, barWidth, pct, {
+        fillColor,
+        trackColor: COLORS.progressTrack,
+        height:     8,
+        radius:     4,
+    });
 
+    return 16 + 8 + 8; // Row height consumed
 }
-
-/* ==========================================================
-    Health Score Bar
-========================================================== */
-
-export function drawHealthProgress(
-    doc,
-    score,
-    x,
-    y,
-    width = 180
-) {
-
-    let color = COLORS.success;
-
-    if (score < 80)
-        color = COLORS.warning;
-
-    if (score < 60)
-        color = COLORS.danger;
-
-    drawLabeledProgressBar(
-        doc,
-        "Health Score",
-        score,
-        x,
-        y,
-        width,
-        color
-    );
-
-}
-
-/* ==========================================================
-    Comparison Bar
-========================================================== */
-
-export function drawComparisonBar(
-    doc,
-    label1,
-    value1,
-    label2,
-    value2,
-    x,
-    y,
-    width = 180
-) {
-
-    const max = Math.max(value1, value2, 1);
-
-    const first = (value1 / max) * 100;
-    const second = (value2 / max) * 100;
-
-    doc
-        .font(FONTS.bold)
-        .fontSize(11)
-        .fillColor(COLORS.text)
-        .text(label1, x, y);
-
-    drawProgressBar(
-        doc,
-        x,
-        y + 15,
-        width,
-        first,
-        COLORS.primary
-    );
-
-    doc
-        .font(FONTS.regular)
-        .fontSize(10)
-        .fillColor(COLORS.textSecondary)
-        .text(
-            `₹${value1.toLocaleString("en-IN")}`,
-            x + width + 15,
-            y + 10
-        );
-
-    y += 40;
-
-    doc
-        .font(FONTS.bold)
-        .fontSize(11)
-        .fillColor(COLORS.text)
-        .text(label2, x, y);
-
-    drawProgressBar(
-        doc,
-        x,
-        y + 15,
-        width,
-        second,
-        COLORS.secondary
-    );
-
-    doc
-        .font(FONTS.regular)
-        .fontSize(10)
-        .fillColor(COLORS.textSecondary)
-        .text(
-            `₹${value2.toLocaleString("en-IN")}`,
-            x + width + 15,
-            y + 10
-        );
-
-}
-
-/* ==========================================================
-    Export
-========================================================== */
 
 export default {
-
     drawProgressBar,
-
     drawLabeledProgressBar,
-
-    drawHealthProgress,
-
-    drawComparisonBar
-
 };

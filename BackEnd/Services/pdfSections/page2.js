@@ -1,426 +1,281 @@
 // Services/pdfSections/page2.js
+// ============================================================
+// PAGE 2 — Analytics & Breakdown
+// Category Breakdown: Wider Table Card (275px) to show FULL category names!
+// ============================================================
 
 import drawHeader from "../pdfUtils/header.js";
 import drawFooter from "../pdfUtils/footer.js";
-
-import { drawCard } from "../pdfUtils/card.js";
-
+import { drawCard, drawSectionCard } from "../pdfUtils/card.js";
+import { drawSectionLabel } from "../pdfUtils/section.js";
+import { drawProgressBar } from "../pdfUtils/progress.js";
+import { drawTable } from "../pdfUtils/table.js";
 import {
     drawHeading,
-    drawBody,
-    drawSmall,
-    drawKPIValue
+    drawLabel,
+    drawAutoCardValue,
 } from "../pdfUtils/styles.js";
-
-import { drawProgressBar } from "../pdfUtils/progress.js";
-
 import {
     formatCurrency,
-    formatDate
+    formatDate,
+    formatPercentage,
+    clampText,
 } from "../pdfUtils/formatter.js";
-
 import {
-    PAGE_WIDTH,
+    MARGIN_LEFT,
     CONTENT_WIDTH,
-    GRID,
-    GAP_X,
-    MARGIN_LEFT
 } from "../pdfUtils/layout.js";
+import { COLORS, FONTS } from "../pdfUtils/theme.js";
 
-import { COLORS } from "../pdfUtils/theme.js";
+function safeAmount(val) {
+    return Number(val) || 0;
+}
+
+function safeStr(val, fallback = "-") {
+    return (val != null && String(val).trim() !== "") ? String(val) : fallback;
+}
 
 export default function generatePage2(doc, reportData) {
 
-    drawHeader(doc, {
-        title: "Spending Analytics",
-        pageNumber: 2,
-        userName: reportData.userName,
-        month: reportData.month
+    // ── 1. Header ───────────────────────────────────────────
+    const yStart = drawHeader(doc, {
+        reportTitle: "Spending Analytics",
+        userName:    safeStr(reportData.userName),
+        month:       safeStr(reportData.month),
+        generatedAt: safeStr(reportData.generatedAt),
+        pageNumber:  2,
     });
 
-    let y = 145;
+    let y = yStart; // ~91
 
-    /*=====================================================
-            CATEGORY ANALYSIS
-    =====================================================*/
+    const isNoData = !reportData.categoryBreakdown || reportData.categoryBreakdown.length === 0;
 
-    drawHeading(doc, "Category Analysis", MARGIN_LEFT, y);
+    // ── 2. Category Analysis ────────────────────────────────
+    drawSectionLabel(doc, "Category Breakdown", MARGIN_LEFT, y);
+    y += 24;
 
-    y += 25;
+    const catCardH  = 245;
 
-    const sortedCategories = [...reportData.categoryBreakdown]
-        .sort((a, b) => b.amount - a.amount);
+    // Expanded layout: Left Chart Card (225px) | Right Table Card (276px)
+    const leftCardW  = 225;
+    const gapW       = 14;
+    const rightCardW = CONTENT_WIDTH - leftCardW - gapW; // 515.28 - 225 - 14 = 276.28px!
 
-    const totalCategories = reportData.categoryBreakdown.length;
-    const largestCategory = sortedCategories[0];
+    // ── Left Card: Doughnut Chart with Legend ─────────────
+    drawCard(doc, MARGIN_LEFT, y, leftCardW, catCardH, { shadow: true });
+    drawHeading(doc, "Category Distribution", MARGIN_LEFT + 14, y + 14);
 
-    const categoryCardHeight = 320;
+    if (!isNoData && reportData.categoryChart) {
+        const imgW = 205;
+        const imgH = 185;
+        const imgX = MARGIN_LEFT + (leftCardW - imgW) / 2;
+        const imgY = y + 36;
 
-    /* -------------------- Left Card -------------------- */
-
-    drawCard(
-        doc,
-        MARGIN_LEFT,
-        y,
-        GRID.TWO_COLUMNS.width,
-        categoryCardHeight
-    );
-
-    drawHeading(
-        doc,
-        "Category Distribution",
-        MARGIN_LEFT + 18,
-        y + 18
-    );
-
-    if (reportData.categoryChart) {
-        doc.image(
-            reportData.categoryChart,
-            MARGIN_LEFT + (GRID.TWO_COLUMNS.width - 190) / 2,
-            y + 45,
-            {
-                width: 190,
-                height: 190
-            }
-        );
+        doc.image(reportData.categoryChart, imgX, imgY, {
+            fit: [imgW, imgH],
+            align: "center",
+            valign: "center",
+        });
+    } else {
+        doc
+            .font(FONTS.regular)
+            .fontSize(10)
+            .fillColor(COLORS.textSecondary)
+            .text("No category data available for this month.", MARGIN_LEFT + 14, y + 100, {
+                width: leftCardW - 28,
+                align: "center",
+            });
     }
 
-    const statsY = y + 250;
-    const statLabelGap = 22;
+    // ── Right Card: Top Spending Categories Table (Wider 276px Card!) ─
+    const rightX     = MARGIN_LEFT + leftCardW + gapW;
+    drawCard(doc, rightX, y, rightCardW, catCardH, { shadow: true });
+    drawHeading(doc, "Top Spending Categories", rightX + 14, y + 14);
 
-    drawSmall(
+    const tableX     = rightX + 10;
+    const tableWidth = rightCardW - 20; // 256.28px wide table!
+
+    // Re-allocated column widths:
+    // Category gets 126px (shows FULL category names!), Amount gets 88px, % gets 42px!
+    const colWidths  = [126, 88, 42];
+
+    const sortedCats = [...(reportData.categoryBreakdown || [])]
+        .sort((a, b) => safeAmount(b.amount) - safeAmount(a.amount));
+    const topCats = sortedCats.slice(0, 6);
+
+    const tableRows = isNoData
+        ? [["No Data", "Rs. 0.00", "0%"]]
+        : topCats.map(cat => [
+            safeStr(cat.category), // FULL category name without truncation!
+            formatCurrency(safeAmount(cat.amount)),
+            formatPercentage(safeAmount(cat.percentage)),
+          ]);
+
+    drawTable(
         doc,
-        "Total Categories",
-        MARGIN_LEFT + 18,
-        statsY
+        ["Category", "Amount", "%"],
+        tableRows,
+        colWidths,
+        tableX,
+        y + 34,
+        ["left", "right", "right"]
     );
 
-    drawKPIValue(
-        doc,
-        String(totalCategories),
-        MARGIN_LEFT + 18,
-        statsY + 14
-    );
+    y += catCardH + 22; // ~362
 
-    drawSmall(
-        doc,
-        "Largest Category",
-        MARGIN_LEFT + 18,
-        statsY + statLabelGap * 2 + 4
-    );
+    // ── 3. Payment Methods (Horizontal Progress Bars) ──────
+    drawSectionLabel(doc, "Payment Method Distribution", MARGIN_LEFT, y);
+    y += 24;
 
-    drawBody(
-        doc,
-        largestCategory ? largestCategory.category : "-",
-        MARGIN_LEFT + 18,
-        statsY + statLabelGap * 2 + 18,
-        { width: GRID.TWO_COLUMNS.width - 36 }
-    );
+    const methods      = reportData.paymentMethods || [];
+    const rowH         = 26;
+    const paymentCardH = Math.max(50, 12 + (methods.length || 1) * rowH + 6);
 
-    drawSmall(
-        doc,
-        "Largest Category %",
-        MARGIN_LEFT + 18,
-        statsY + statLabelGap * 4 + 8
-    );
+    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, paymentCardH, { shadow: true });
 
-    drawKPIValue(
-        doc,
-        largestCategory ? `${largestCategory.percentage}%` : "-",
-        MARGIN_LEFT + 18,
-        statsY + statLabelGap * 4 + 22
-    );
+    const barWidth = CONTENT_WIDTH - 76;
+    const labelX   = MARGIN_LEFT + 16;
+    const pctX     = MARGIN_LEFT + CONTENT_WIDTH - 54;
+    let   barY     = y + 12;
 
-    /* -------------------- Right Card -------------------- */
+    if (methods.length > 0) {
+        methods.forEach(method => {
+            const pct = safeAmount(method.percentage);
 
-    const rightX =
-        MARGIN_LEFT +
-        GRID.TWO_COLUMNS.width +
-        GAP_X;
+            doc
+                .font(FONTS.regular)
+                .fontSize(10)
+                .fillColor(COLORS.title)
+                .text(safeStr(method.name), labelX, barY, { lineBreak: false });
 
-    drawCard(
-        doc,
-        rightX,
-        y,
-        GRID.TWO_COLUMNS.width,
-        categoryCardHeight
-    );
+            doc
+                .font(FONTS.bold)
+                .fontSize(10)
+                .fillColor(COLORS.primary)
+                .text(`${pct.toFixed(1)}%`, pctX, barY, { width: 40, align: "right", lineBreak: false });
 
-    drawHeading(
-        doc,
-        "Top Spending Categories",
-        rightX + 18,
-        y + 18
-    );
+            drawProgressBar(doc, labelX, barY + 14, barWidth, pct, {
+                fillColor:  COLORS.primary,
+                trackColor: COLORS.progressTrack,
+                height:     6,
+                radius:     3,
+            });
 
-    /* Table column layout */
+            barY += rowH;
+        });
+    } else {
+        doc
+            .font(FONTS.regular)
+            .fontSize(10)
+            .fillColor(COLORS.textSecondary)
+            .text("No payment method data available for this month.", labelX, y + 16);
+    }
 
-    const tableX = rightX + 18;
-    const tableWidth = GRID.TWO_COLUMNS.width - 36;
+    y += paymentCardH + 22; // ~460
 
-    const colRank = tableX;
-    const colCategory = tableX + 35;
-    const colAmount = tableX + tableWidth * 0.55;
-    const colPercent = tableX + tableWidth - 45;
+    // ── 4. Monthly Comparison (3 Stat Cards, NO CHART) ─────
+    drawSectionLabel(doc, "Monthly Comparison", MARGIN_LEFT, y);
+    y += 24;
 
-    const headerY = y + 55;
+    const compCardH   = 90;
+    const colW        = (CONTENT_WIDTH - 36) / 3;
+    const pctChange   = safeAmount(reportData.percentageChange);
+    const isIncreased = pctChange >= 0;
+    const changeColor = isIncreased ? COLORS.danger : COLORS.success;
+    const arrow       = isIncreased ? "+" : "";
 
-    drawSmall(doc, "#", colRank, headerY);
-    drawSmall(doc, "Category", colCategory, headerY);
-    drawSmall(doc, "Amount", colAmount, headerY);
-    drawSmall(doc, "%", colPercent, headerY);
+    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, compCardH, { shadow: true });
+
+    // Stat 1: Current Month
+    const c1X = MARGIN_LEFT + 12;
+    drawSectionCard(doc, c1X, y + 10, colW, 44);
+    drawLabel(doc, "Current Month", c1X + 10, y + 15);
+    drawAutoCardValue(doc, formatCurrency(safeAmount(reportData.currentMonthSpending)), c1X + 10, y + 28, colW - 20, 16, COLORS.title);
+
+    // Stat 2: Previous Month
+    const c2X = c1X + colW + 10;
+    drawSectionCard(doc, c2X, y + 10, colW, 44);
+    drawLabel(doc, "Previous Month", c2X + 10, y + 15);
+    drawAutoCardValue(doc, formatCurrency(safeAmount(reportData.previousMonthSpending)), c2X + 10, y + 28, colW - 20, 16, COLORS.title);
+
+    // Stat 3: Difference (%)
+    const c3X = c2X + colW + 10;
+    drawSectionCard(doc, c3X, y + 10, colW, 44);
+    drawLabel(doc, "Difference", c3X + 10, y + 15);
+    drawAutoCardValue(doc, `${arrow}${pctChange.toFixed(1)}%`, c3X + 10, y + 28, colW - 20, 16, changeColor);
+
+    // AI Interpretation Sentence below cards
+    const interpText = isNoData
+        ? "No expense transactions recorded for this month."
+        : isIncreased
+            ? "Your expenses increased compared to the previous month. Review top spending categories for savings opportunities."
+            : "Your expenses decreased successfully compared to the previous month. Excellent budget management!";
 
     doc
-        .moveTo(tableX, headerY + 16)
-        .lineTo(tableX + tableWidth, headerY + 16)
-        .strokeColor(COLORS.border)
-        .lineWidth(1)
-        .stroke();
-
-    let rowY = headerY + 26;
-    const rowHeight = 34;
-
-    sortedCategories
-        .slice(0, 6)
-        .forEach((cat, index) => {
-
-            if (index % 2 === 0) {
-                doc
-                    .fillColor("#F9FAFB")
-                    .rect(
-                        tableX - 6,
-                        rowY - 8,
-                        tableWidth + 12,
-                        rowHeight
-                    )
-                    .fill();
-            }
-
-            drawBody(
-                doc,
-                String(index + 1),
-                colRank,
-                rowY
-            );
-
-            drawBody(
-                doc,
-                cat.category,
-                colCategory,
-                rowY,
-                { width: colAmount - colCategory - 10 }
-            );
-
-            drawBody(
-                doc,
-                formatCurrency(cat.amount),
-                colAmount,
-                rowY
-            );
-
-            drawBody(
-                doc,
-                `${cat.percentage}%`,
-                colPercent,
-                rowY
-            );
-
-            rowY += rowHeight;
+        .font(FONTS.regular)
+        .fontSize(9.5)
+        .fillColor(COLORS.textSecondary)
+        .text(interpText, MARGIN_LEFT + 12, y + 62, {
+            width:     CONTENT_WIDTH - 24,
+            align:     "center",
+            lineBreak: false,
         });
 
-    y += categoryCardHeight + 30;
+    y += compCardH + 22; // ~596
 
-    /*=====================================================
-            PAYMENT METHOD ANALYSIS
-    =====================================================*/
+    // ── 5. AI Spending Insights (Dynamic Height Calculation) ─
+    drawSectionLabel(doc, "AI Spending Insights", MARGIN_LEFT, y);
+    y += 24;
 
-    drawHeading(doc, "Payment Method Analysis", MARGIN_LEFT, y);
+    const preferredMethod = [...(reportData.paymentMethods || [])]
+        .sort((a, b) => safeAmount(b.percentage) - safeAmount(a.percentage))[0] || null;
 
-    y += 25;
+    const insightLines = isNoData
+        ? ["No transaction activity available to generate spending insights for this month."]
+        : [
+            `${safeStr(sortedCats[0]?.category, "Primary category")} is your top expense category at ${formatCurrency(safeAmount(sortedCats[0]?.amount))}, representing ${sortedCats[0]?.percentage?.toFixed(1) ?? "0"}% of total spend.`,
+            preferredMethod
+                ? `${safeStr(preferredMethod.name)} is your primary payment channel, accounting for ${preferredMethod.percentage?.toFixed(1)}% of transactions.`
+                : "Payment distribution remains balanced across recorded channels.",
+            `Average daily expenditure of ${formatCurrency(safeAmount(reportData.averageDaily))} indicates a ${safeAmount(reportData.averageDaily) > 1000 ? "moderate" : "disciplined"} daily pattern.`,
+            `Overall monthly spend ${isIncreased ? "rose by" : "fell by"} ${Math.abs(pctChange).toFixed(1)}% compared to last month.`,
+          ].slice(0, 4);
 
-    const paymentRowHeight = 46;
-    const paymentCardHeight =
-        40 + reportData.paymentMethods.length * paymentRowHeight;
+    // Measure exact height needed for insights using doc.heightOfString()
+    const textW = CONTENT_WIDTH - 44;
+    doc.font(FONTS.regular).fontSize(10);
 
-    drawCard(
-        doc,
-        MARGIN_LEFT,
-        y,
-        CONTENT_WIDTH,
-        paymentCardHeight
-    );
+    const lineHeights = insightLines.map(line => doc.heightOfString(line, { width: textW, lineGap: 2 }));
+    const totalTextH  = lineHeights.reduce((a, b) => a + b, 0) + (insightLines.length - 1) * 6;
+    const insightsH   = totalTextH + 20;
 
-    let paymentY = y + 30;
-
-    reportData.paymentMethods.forEach(method => {
-
-        drawBody(
-            doc,
-            method.name,
-            MARGIN_LEFT + 20,
-            paymentY
-        );
-
-        drawSmall(
-            doc,
-            `${method.percentage}%`,
-            MARGIN_LEFT + CONTENT_WIDTH - 60,
-            paymentY
-        );
-
-        drawProgressBar(
-            doc,
-            MARGIN_LEFT + 20,
-            paymentY + 18,
-            CONTENT_WIDTH - 40,
-            8,
-            method.percentage,
-            {
-                trackColor: "#E5E7EB",
-                fillColor: COLORS.primary,
-                radius: 4
-            }
-        );
-
-        paymentY += paymentRowHeight;
+    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, insightsH, {
+        background: COLORS.sectionBg,
+        borderColor: COLORS.border,
+        shadow: true,
     });
 
-    y += paymentCardHeight + 30;
+    let iy = y + 10;
+    insightLines.forEach((line, idx) => {
+        doc
+            .save()
+            .circle(MARGIN_LEFT + 18, iy + 5, 2.5)
+            .fillColor(COLORS.primary)
+            .fill()
+            .restore();
 
-    /*=====================================================
-            MONTHLY COMPARISON
-    =====================================================*/
+        doc
+            .font(FONTS.regular)
+            .fontSize(10)
+            .fillColor(COLORS.text)
+            .text(line, MARGIN_LEFT + 28, iy, {
+                width:   textW,
+                lineGap: 2,
+            });
 
-    drawHeading(doc, "Monthly Comparison", MARGIN_LEFT, y);
-
-    y += 25;
-
-    const comparisonCardHeight = 110;
-
-    drawCard(
-        doc,
-        MARGIN_LEFT,
-        y,
-        CONTENT_WIDTH,
-        comparisonCardHeight
-    );
-
-    const colWidth = CONTENT_WIDTH / 3;
-
-    drawSmall(
-        doc,
-        "Current Month",
-        MARGIN_LEFT + 20,
-        y + 20
-    );
-
-    drawKPIValue(
-        doc,
-        formatCurrency(reportData.currentMonthSpending),
-        MARGIN_LEFT + 20,
-        y + 36
-    );
-
-    drawSmall(
-        doc,
-        "Previous Month",
-        MARGIN_LEFT + colWidth + 20,
-        y + 20
-    );
-
-    drawKPIValue(
-        doc,
-        formatCurrency(reportData.previousMonthSpending),
-        MARGIN_LEFT + colWidth + 20,
-        y + 36
-    );
-
-    const increased = reportData.percentageChange >= 0;
-    const arrow = increased ? "▲" : "▼";
-    const changeColor = increased ? COLORS.danger : COLORS.success;
-
-    drawSmall(
-        doc,
-        "Percentage Change",
-        MARGIN_LEFT + colWidth * 2 + 20,
-        y + 20
-    );
-
-    doc
-        .font("Helvetica-Bold")
-        .fontSize(18)
-        .fillColor(changeColor)
-        .text(
-            `${arrow} ${Math.abs(reportData.percentageChange).toFixed(2)}%`,
-            MARGIN_LEFT + colWidth * 2 + 20,
-            y + 36,
-            {
-                width: colWidth - 40
-            }
-        );
-
-    doc.fillColor(COLORS.text || "#111827");
-
-    y += comparisonCardHeight + 30;
-
-    /*=====================================================
-            AI SPENDING INSIGHTS
-    =====================================================*/
-
-    drawHeading(doc, "AI Spending Insights", MARGIN_LEFT, y);
-
-    y += 25;
-
-    const preferredPayment =
-        reportData.paymentMethods.length > 0
-            ? [...reportData.paymentMethods].sort(
-                  (a, b) => b.percentage - a.percentage
-              )[0]
-            : null;
-
-    const insights = [
-        `Highest spending category, ${reportData.highestCategory.category}, contributes ${reportData.highestCategory.amount ? sortedCategories[0]?.percentage : ""}% of total spending.`,
-        preferredPayment
-            ? `${preferredPayment.name} dominates transaction volume at ${preferredPayment.percentage}% of all payments.`
-            : "No dominant payment method identified for this period.",
-        `Average daily spending of ${formatCurrency(reportData.averageDaily)} reflects a ${reportData.averageDaily > (reportData.currentMonthSpending / 30) ? "slightly elevated" : "steady"} spending pattern.`,
-        reportData.percentageChange >= 0
-            ? `Overall spending increased by ${reportData.percentageChange.toFixed(2)}% compared to the previous month.`
-            : `Overall spending decreased by ${Math.abs(reportData.percentageChange).toFixed(2)}% compared to the previous month.`,
-        `The largest single expense occurred on ${formatDate(reportData.mostExpensiveDay?.date)}, amounting to ${formatCurrency(reportData.mostExpensiveDay?.amount)}.`,
-        `Category diversification across ${totalCategories} categories suggests ${totalCategories > 5 ? "a broad and varied" : "a concentrated"} spending profile.`
-    ];
-
-    const insightsCardHeight = 40 + insights.length * 24;
-
-    drawCard(
-        doc,
-        MARGIN_LEFT,
-        y,
-        CONTENT_WIDTH,
-        insightsCardHeight
-    );
-
-    let insightY = y + 22;
-
-    insights.forEach(item => {
-
-        drawBody(
-            doc,
-            `•  ${item}`,
-            MARGIN_LEFT + 20,
-            insightY,
-            {
-                width: CONTENT_WIDTH - 40
-            }
-        );
-
-        insightY += 24;
+        iy += lineHeights[idx] + 6;
     });
 
-    /*=====================================================
-            FOOTER
-    =====================================================*/
-
+    // ── 6. Footer (Guaranteed No Overlap) ───────────────────
     drawFooter(doc, 2);
 }

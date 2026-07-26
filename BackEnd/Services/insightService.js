@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import Expense from "../Models/expense.js";
 
 // ======================================================
-// Get Current Month Date Range
+// Get Current Month Date Range (default fallback)
 // ======================================================
 
 const getCurrentMonthRange = () => {
@@ -24,11 +24,28 @@ const getCurrentMonthRange = () => {
 };
 
 // ======================================================
-// Monthly Summary
+// Resolve date range — accepts optional dateRange param
+// Falls back to current month if not provided.
 // ======================================================
 
-export const getMonthlySummary = async (userId) => {
-  const { firstDay, lastDay } = getCurrentMonthRange();
+const resolveRange = (dateRange) => {
+  if (dateRange && dateRange.startDate && dateRange.endDate) {
+    return {
+      firstDay: new Date(dateRange.startDate),
+      lastDay: new Date(dateRange.endDate),
+    };
+  }
+  return getCurrentMonthRange();
+};
+
+// ======================================================
+// Monthly Summary
+// @param {string} userId
+// @param {Object|null} dateRange  — { startDate, endDate }
+// ======================================================
+
+export const getMonthlySummary = async (userId, dateRange = null) => {
+  const { firstDay, lastDay } = resolveRange(dateRange);
 
   const expenses = await Expense.find({
     userId,
@@ -57,8 +74,16 @@ export const getMonthlySummary = async (userId) => {
 
   const totalTransactions = expenses.length;
 
+  // Days elapsed in period (at least 1)
+  const daysInPeriod = Math.max(
+    1,
+    Math.ceil(
+      (Math.min(lastDay, new Date()) - firstDay) / (1000 * 60 * 60 * 24)
+    )
+  );
+
   const averageDailySpending = Number(
-    (totalSpending / new Date().getDate()).toFixed(2)
+    (totalSpending / daysInPeriod).toFixed(2)
   );
 
   const highestExpense = expenses.reduce((a, b) =>
@@ -164,10 +189,12 @@ export const getMonthlySummary = async (userId) => {
 
 // ======================================================
 // Category Breakdown
+// @param {string} userId
+// @param {Object|null} dateRange  — { startDate, endDate }
 // ======================================================
 
-export const getCategoryBreakdown = async (userId) => {
-  const { firstDay, lastDay } = getCurrentMonthRange();
+export const getCategoryBreakdown = async (userId, dateRange = null) => {
+  const { firstDay, lastDay } = resolveRange(dateRange);
 
   return await Expense.aggregate([
     {
@@ -197,10 +224,12 @@ export const getCategoryBreakdown = async (userId) => {
 
 // ======================================================
 // Daily Trend
+// @param {string} userId
+// @param {Object|null} dateRange  — { startDate, endDate }
 // ======================================================
 
-export const getDailyTrend = async (userId) => {
-  const { firstDay, lastDay } = getCurrentMonthRange();
+export const getDailyTrend = async (userId, dateRange = null) => {
+  const { firstDay, lastDay } = resolveRange(dateRange);
 
   return await Expense.aggregate([
     {
@@ -235,28 +264,43 @@ export const getDailyTrend = async (userId) => {
 
 // ======================================================
 // Compare Months
+// @param {string} userId
+// @param {Object|null} dateRange  — if provided, compare that
+//                                   month vs its previous month.
+//                                   Default: current vs previous.
 // ======================================================
 
-export const compareMonths = async (userId) => {
+export const compareMonths = async (userId, dateRange = null) => {
   const now = new Date();
 
-  const currentStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  let currentStart, currentEnd;
 
-  const currentEnd = new Date(
-    now.getFullYear(),
-    now.getMonth() + 1,
-    0,
-    23,
-    59,
-    59,
-    999
+  if (dateRange && dateRange.startDate) {
+    currentStart = new Date(dateRange.startDate);
+    currentEnd = new Date(dateRange.endDate);
+  } else {
+    currentStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    currentEnd = new Date(
+      now.getFullYear(),
+      now.getMonth() + 1,
+      0,
+      23,
+      59,
+      59,
+      999
+    );
+  }
+
+  // Previous month relative to the resolved current period
+  const previousStart = new Date(
+    currentStart.getFullYear(),
+    currentStart.getMonth() - 1,
+    1
   );
 
-  const previousStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-
   const previousEnd = new Date(
-    now.getFullYear(),
-    now.getMonth(),
+    currentStart.getFullYear(),
+    currentStart.getMonth(),
     0,
     23,
     59,

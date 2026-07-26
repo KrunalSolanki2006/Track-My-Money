@@ -1,12 +1,26 @@
 import { generateAIRecommendation } from "./recommendationService.js";
+import { resolveDateRange } from "../Utils/dateRangeResolver.js";
 
 export const executeRecommendationAction = async (action, userId) => {
 
     switch (action.type) {
 
-        case "FINANCIAL_GUIDANCE":
+        case "FINANCIAL_GUIDANCE": {
 
-            const recommendation = await generateAIRecommendation(userId);
+            // ======================================
+            // Resolve Time Period
+            // ======================================
+
+            const dateRange = resolveDateRange(action.timePeriod || null);
+
+            // ======================================
+            // Generate Recommendation
+            // ======================================
+
+            const recommendation = await generateAIRecommendation(
+                userId,
+                dateRange
+            );
 
             return {
 
@@ -14,11 +28,13 @@ export const executeRecommendationAction = async (action, userId) => {
 
                 action: "FINANCIAL_GUIDANCE",
 
-                message: "Financial recommendations generated successfully.",
+                message: `💡 Financial recommendations for **${dateRange.label}**:`,
 
                 recommendation
 
             };
+
+        }
 
         default:
 

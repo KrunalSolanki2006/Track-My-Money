@@ -13,7 +13,14 @@ import {
     generateComparisonChart
 } from "./chartService.js";
 
-export const generateMonthlyReport = async (userId) => {
+// ======================================================
+// Generate Monthly Report
+// @param {string} userId
+// @param {Object|null} dateRange — { startDate, endDate, label }
+//   If null, defaults to current month (backwards compatible).
+// ======================================================
+
+export const generateMonthlyReport = async (userId, dateRange = null) => {
 
   // ==========================
   // Get User
@@ -26,33 +33,39 @@ export const generateMonthlyReport = async (userId) => {
   }
 
   // ==========================
-  // Fetch Analytics
-  // ==========================
-
-  const summary = await getMonthlySummary(userId);
-
-  const categoryBreakdown = await getCategoryBreakdown(userId);
-
-  const dailyTrend = await getDailyTrend(userId);
-
-  const comparison = await compareMonths(userId);
-
-  // ==========================
-  // Current Month
+  // Resolve Report Label
   // ==========================
 
   const now = new Date();
 
-  const reportMonth = now.toLocaleString("en-IN", {
-    month: "long",
-    year: "numeric",
-  });
+  // Use the label from dateRange if provided; otherwise current month
+  const reportMonth = dateRange?.label
+    || now.toLocaleString("en-IN", {
+        month: "long",
+        year: "numeric",
+      });
 
   // ==========================
   // Generate Date
   // ==========================
 
   const generatedAt = now.toLocaleString("en-IN");
+
+  // ==========================
+  // Fetch Analytics (date-aware)
+  // ==========================
+
+  const summary = await getMonthlySummary(userId, dateRange);
+
+  const categoryBreakdown = await getCategoryBreakdown(userId, dateRange);
+
+  const dailyTrend = await getDailyTrend(userId, dateRange);
+
+  const comparison = await compareMonths(userId, dateRange);
+
+  // ==========================
+  // Health Score
+  // ==========================
 
   const healthScore = (() => {
 
@@ -104,10 +117,6 @@ export const generateMonthlyReport = async (userId) => {
     amount: item.amount,
 
   }));
-
-  // ==========================
-  // Report
-  // ==========================
 
  // ==========================
 // Prepare Data

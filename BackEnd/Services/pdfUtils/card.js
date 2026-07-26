@@ -1,284 +1,82 @@
 // Services/pdfUtils/card.js
+// ============================================================
+// Premium Card Drawing Helper — Exact User Specification
+// Features: Rounded corners (8px), Subtle border (#E5E7EB),
+// Light shadow (#E5E7EB / #D1D5DB), White background (#FFFFFF), 18px padding.
+// ============================================================
 
-import { COLORS, RADIUS } from "./theme.js";
+import { COLORS, CARD, RADIUS } from "./theme.js";
 
-/* ==========================================================
-   Base Card
-========================================================== */
-
-export function drawCard(
-    doc,
-    x,
-    y,
-    width,
-    height,
-    options = {}
-) {
-
-    const {
-        background = COLORS.white,
-        borderColor = COLORS.border,
-        borderWidth = 1,
-        radius = RADIUS.medium
-    } = options;
-
+/** Subtle drop shadow helper */
+function drawShadowLayer(doc, x, y, width, height, radius) {
     doc
         .save()
-
-        .lineWidth(borderWidth)
-
-        .fillColor(background)
-
-        .strokeColor(borderColor)
-
-        .roundedRect(
-            x,
-            y,
-            width,
-            height,
-            radius
-        )
-
-        .fillAndStroke()
-
-        .restore();
-
-}
-
-/* ==========================================================
-   Modern Shadow Card
-========================================================== */
-
-export function drawShadowCard(
-    doc,
-    x,
-    y,
-    width,
-    height,
-    options = {}
-) {
-
-    const {
-        background = COLORS.white,
-        radius = RADIUS.medium
-    } = options;
-
-    // Soft Shadow
-
-    doc
-
-        .save()
-
+        .roundedRect(x + 1, y + 2, width, height, radius)
         .fillColor("#E5E7EB")
-
-        .roundedRect(
-            x + 2,
-            y + 3,
-            width,
-            height,
-            radius
-        )
-
+        .fillOpacity(0.5)
         .fill()
-
+        .fillOpacity(1)
         .restore();
+}
 
-    // Main Card
+/** Standard white card with subtle border and light shadow */
+export function drawCard(doc, x, y, width, height, opts = {}) {
+    const {
+        background  = COLORS.cardBg, // #FFFFFF
+        borderColor = COLORS.border, // #E5E7EB
+        borderWidth = CARD.borderWidth, // 0.75
+        radius      = CARD.radius, // 8
+        shadow      = true,
+    } = opts;
+
+    if (shadow) {
+        drawShadowLayer(doc, x, y, width, height, radius);
+    }
 
     doc
-
         .save()
-
+        .roundedRect(x, y, width, height, radius)
+        .lineWidth(borderWidth)
         .fillColor(background)
-
-        .strokeColor(COLORS.border)
-
-        .lineWidth(0.8)
-
-        .roundedRect(
-            x,
-            y,
-            width,
-            height,
-            radius
-        )
-
+        .strokeColor(borderColor)
         .fillAndStroke()
-
         .restore();
-
 }
 
-/* ==========================================================
-   KPI Card
-========================================================== */
-
-export function drawKPICard(
-    doc,
-    x,
-    y,
-    width,
-    height
-) {
-
-    drawShadowCard(
-        doc,
-        x,
-        y,
-        width,
-        height
-    );
-
+/** KPI card with light blue border accent */
+export function drawKPICard(doc, x, y, width, height) {
+    drawCard(doc, x, y, width, height, {
+        background:  COLORS.white,
+        borderColor: COLORS.border,
+        shadow:      true,
+    });
 }
 
-/* ==========================================================
-   Section Card
-========================================================== */
-
-export function drawSectionCard(
-    doc,
-    x,
-    y,
-    width,
-    height
-) {
-
-    drawShadowCard(
-        doc,
-        x,
-        y,
-        width,
-        height
-    );
-
+/** Section / stat card with soft background fill */
+export function drawSectionCard(doc, x, y, width, height) {
+    drawCard(doc, x, y, width, height, {
+        background:  COLORS.sectionBg,
+        borderColor: COLORS.border,
+        shadow:      false,
+    });
 }
 
-/* ==========================================================
-   Highlight Card
-========================================================== */
+/** Card with colored left accent border (e.g. green for strengths, red for concerns, blue for recommendations) */
+export function drawAccentCard(doc, x, y, width, height, accentColor = COLORS.primary) {
+    drawCard(doc, x, y, width, height, { shadow: true });
 
-export function drawHighlightCard(
-    doc,
-    x,
-    y,
-    width,
-    height,
-    color = COLORS.lightBlue
-) {
-
-    drawCard(
-        doc,
-        x,
-        y,
-        width,
-        height,
-        {
-            background: color,
-            borderColor: COLORS.primary,
-            borderWidth: 1
-        }
-    );
-
+    // Left accent border bar (4px thick, aligned with rounded radius)
+    doc
+        .save()
+        .roundedRect(x, y, 4, height, RADIUS.xs)
+        .fillColor(accentColor)
+        .fill()
+        .restore();
 }
-
-/* ==========================================================
-   Success Card
-========================================================== */
-
-export function drawSuccessCard(
-    doc,
-    x,
-    y,
-    width,
-    height
-) {
-
-    drawCard(
-        doc,
-        x,
-        y,
-        width,
-        height,
-        {
-            background: COLORS.lightGreen,
-            borderColor: COLORS.success
-        }
-    );
-
-}
-
-/* ==========================================================
-   Warning Card
-========================================================== */
-
-export function drawWarningCard(
-    doc,
-    x,
-    y,
-    width,
-    height
-) {
-
-    drawCard(
-        doc,
-        x,
-        y,
-        width,
-        height,
-        {
-            background: COLORS.lightYellow,
-            borderColor: COLORS.warning
-        }
-    );
-
-}
-
-/* ==========================================================
-   Danger Card
-========================================================== */
-
-export function drawDangerCard(
-    doc,
-    x,
-    y,
-    width,
-    height
-) {
-
-    drawCard(
-        doc,
-        x,
-        y,
-        width,
-        height,
-        {
-            background: COLORS.lightRed,
-            borderColor: COLORS.danger
-        }
-    );
-
-}
-
-/* ==========================================================
-   Export
-========================================================== */
 
 export default {
-
     drawCard,
-
-    drawShadowCard,
-
     drawKPICard,
-
     drawSectionCard,
-
-    drawHighlightCard,
-
-    drawSuccessCard,
-
-    drawWarningCard,
-
-    drawDangerCard
-
+    drawAccentCard,
 };

@@ -1,270 +1,65 @@
-import {
-    COLORS,
-    FONTS,
-    FONT_SIZE
-} from "./theme.js";
+// Services/pdfUtils/section.js
+// ============================================================
+// Section Heading Component — Professional Fintech Styling
+// Section Title: Deep Slate Black (#0F172A)
+// Accent Underline Stub: Soft Light Warm Tint (#6B4F4F)
+// ============================================================
 
-import {
-    drawDivider
-} from "./divider.js";
+import { COLORS, FONTS, FONT_SIZE } from "./theme.js";
+import { drawAccentLine } from "./divider.js";
 
-/* ==========================================================
-    SECTION TITLE
-========================================================== */
+/**
+ * Draw a section label with a short Soft Light Warm Tint accent underline.
+ */
+export function drawSectionLabel(doc, title, x, y, options = {}) {
+    doc
+        .font(FONTS.bold)
+        .fontSize(FONT_SIZE.sectionTitle) // 18pt
+        .fillColor(COLORS.title)          // Deep Slate Black #0F172A
+        .text(title, x, y, options);
 
-export function drawSectionTitle(
-    doc,
-    title,
-    x,
-    y,
-    width = 500
-) {
+    // Short Soft Light Warm Tint accent underline stub under section title
+    drawAccentLine(doc, x, y + FONT_SIZE.sectionTitle + 5, 40, COLORS.primary); // #6B4F4F
 
+    return FONT_SIZE.sectionTitle + 10;
+}
+
+export function drawSectionLabelUnderlined(doc, title, x, y, width, options = {}) {
     doc
         .font(FONTS.bold)
         .fontSize(FONT_SIZE.sectionTitle)
-        .fillColor(COLORS.text)
-        .text(
-            title,
-            x,
-            y
-        );
+        .fillColor(COLORS.title)
+        .text(title, x, y, options);
 
-    drawDivider(
-        doc,
-        x,
-        y + 24,
-        width
-    );
-
+    doc
+        .save()
+        .moveTo(x, y + FONT_SIZE.sectionTitle + 5)
+        .lineTo(x + width, y + FONT_SIZE.sectionTitle + 5)
+        .strokeColor(COLORS.border)
+        .lineWidth(0.75)
+        .stroke()
+        .restore();
 }
 
-/* ==========================================================
-    PRIMARY SECTION TITLE
-========================================================== */
+export function drawCardHeading(doc, title, x, y, color = COLORS.title, options = {}) {
+    doc
+        .font(FONTS.bold)
+        .fontSize(FONT_SIZE.cardTitle) // 11pt
+        .fillColor(color)
+        .text(title, x, y, options);
+}
 
-export function drawPrimarySectionTitle(
-    doc,
-    title,
-    x,
-    y,
-    width = 500
-) {
-
+export function drawPrimarySectionLabel(doc, title, x, y, options = {}) {
     doc
         .font(FONTS.bold)
         .fontSize(FONT_SIZE.sectionTitle)
         .fillColor(COLORS.primary)
-        .text(
-            title,
-            x,
-            y
-        );
-
-    drawDivider(
-        doc,
-        x,
-        y + 24,
-        width,
-        COLORS.primary
-    );
-
+        .text(title, x, y, options);
 }
-
-/* ==========================================================
-    SECTION BODY
-========================================================== */
-
-export function drawSectionBody(
-    doc,
-    text,
-    x,
-    y,
-    width = 500
-) {
-
-    doc
-        .font(FONTS.regular)
-        .fontSize(FONT_SIZE.body)
-        .fillColor(COLORS.textSecondary)
-        .text(
-            text,
-            x,
-            y,
-            {
-                width,
-                align: "justify",
-                lineGap: 4
-            }
-        );
-
-}
-
-/* ==========================================================
-    COMPLETE SECTION
-========================================================== */
-
-export function drawSection(
-    doc,
-    title,
-    body,
-    x,
-    y,
-    width = 500
-) {
-
-    drawSectionTitle(
-        doc,
-        title,
-        x,
-        y,
-        width
-    );
-
-    drawSectionBody(
-        doc,
-        body,
-        x,
-        y + 34,
-        width
-    );
-
-}
-
-/* ==========================================================
-    HIGHLIGHT SECTION
-========================================================== */
-
-export function drawHighlightSection(
-    doc,
-    title,
-    body,
-    x,
-    y,
-    width = 500
-) {
-
-    doc
-
-        .roundedRect(
-            x,
-            y,
-            width,
-            95,
-            8
-        )
-
-        .fill(COLORS.gray100);
-
-    doc
-
-        .font(FONTS.bold)
-
-        .fontSize(15)
-
-        .fillColor(COLORS.primary)
-
-        .text(
-            title,
-            x + 15,
-            y + 12
-        );
-
-    drawDivider(
-        doc,
-        x + 15,
-        y + 35,
-        width - 30
-    );
-
-    doc
-
-        .font(FONTS.regular)
-
-        .fontSize(11)
-
-        .fillColor(COLORS.text)
-
-        .text(
-            body,
-            x + 15,
-            y + 45,
-            {
-                width: width - 30,
-                align: "justify"
-            }
-        );
-
-}
-
-/* ==========================================================
-    TWO COLUMN SECTION
-========================================================== */
-
-export function drawTwoColumnSection(
-    doc,
-    leftTitle,
-    leftBody,
-    rightTitle,
-    rightBody,
-    x,
-    y,
-    width = 500
-) {
-
-    const columnWidth =
-        (width - 20) / 2;
-
-    drawSectionTitle(
-        doc,
-        leftTitle,
-        x,
-        y,
-        columnWidth
-    );
-
-    drawSectionBody(
-        doc,
-        leftBody,
-        x,
-        y + 32,
-        columnWidth
-    );
-
-    drawSectionTitle(
-        doc,
-        rightTitle,
-        x + columnWidth + 20,
-        y,
-        columnWidth
-    );
-
-    drawSectionBody(
-        doc,
-        rightBody,
-        x + columnWidth + 20,
-        y + 32,
-        columnWidth
-    );
-
-}
-
-/* ==========================================================
-    EXPORT
-========================================================== */
 
 export default {
-
-    drawSectionTitle,
-
-    drawPrimarySectionTitle,
-
-    drawSectionBody,
-
-    drawSection,
-
-    drawHighlightSection,
-
-    drawTwoColumnSection
-
+    drawSectionLabel,
+    drawSectionLabelUnderlined,
+    drawCardHeading,
+    drawPrimarySectionLabel,
 };

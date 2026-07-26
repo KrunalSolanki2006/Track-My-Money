@@ -1,383 +1,256 @@
 // Services/pdfSections/page1.js
+// ============================================================
+// PAGE 1 — Executive Overview
+// Features: Auto-scaling card values, empty month handling, precise spacing
+// ============================================================
 
 import drawHeader from "../pdfUtils/header.js";
 import drawFooter from "../pdfUtils/footer.js";
-
-import { drawCard } from "../pdfUtils/card.js";
-
+import { drawCard, drawKPICard } from "../pdfUtils/card.js";
+import { drawSectionLabel } from "../pdfUtils/section.js";
+import { drawVerticalDivider } from "../pdfUtils/divider.js";
 import {
-    drawPageTitle,
     drawHeading,
     drawBody,
-    drawMuted,
-    drawCardValue
+    drawLabel,
+    drawCaption,
+    drawAutoCardValue,
 } from "../pdfUtils/styles.js";
-
+import { formatCurrency, formatDate, clampText } from "../pdfUtils/formatter.js";
 import {
-    formatCurrency,
-    formatDate
-} from "../pdfUtils/formatter.js";
-
-import {
-    PAGE_WIDTH,
-    CONTENT_WIDTH,
     MARGIN_LEFT,
+    CONTENT_WIDTH,
+    GAP_SECTION,
+    KPI_CARD,
+    KPI_X,
     GRID,
-    GAP_X
+    COL_RIGHT,
 } from "../pdfUtils/layout.js";
+import { COLORS, FONTS } from "../pdfUtils/theme.js";
 
-import { COLORS } from "../pdfUtils/theme.js";
+function safeAmount(val) {
+    return Number(val) || 0;
+}
+
+function safeStr(val, fallback = "-") {
+    return (val != null && String(val).trim() !== "") ? String(val) : fallback;
+}
 
 export default function generatePage1(doc, reportData) {
 
-    drawHeader(doc, {
-        pageNumber: 1,
-        title: "Monthly Financial Report",
-        userName: reportData.userName,
-        month: reportData.month
+    // ── 1. Header ───────────────────────────────────────────
+    const yStart = drawHeader(doc, {
+        reportTitle: "Monthly Financial Report",
+        userName:    safeStr(reportData.userName),
+        month:       safeStr(reportData.month),
+        generatedAt: safeStr(reportData.generatedAt),
+        pageNumber:  1,
     });
 
-    let y = 110;
+    let y = yStart; // ~91
 
-    /* =====================================================
-            REPORT INFORMATION
-    ===================================================== */
+    const isNoData = !reportData.totalTransactions || reportData.totalTransactions === 0;
 
-    drawMuted(
-        doc,
-        `Prepared For : ${reportData.userName}`,
-        MARGIN_LEFT,
-        y
-    );
+    // ── 2. Executive Summary ────────────────────────────────
+    drawSectionLabel(doc, "Executive Summary", MARGIN_LEFT, y);
+    y += 24;
 
-    drawMuted(
-        doc,
-        `Generated On : ${formatDate(reportData.generatedAt)}`,
-        MARGIN_LEFT,
-        y + 18
-    );
+    const summaryCardH = 115;
+    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, summaryCardH, { shadow: true });
 
-    y += 50;
+    const summaryText = isNoData
+        ? "No expense transactions recorded for this month. Please select a month with activity or log new transactions."
+        : safeStr(
+            reportData.aiSummary,
+            "Your monthly financial summary provides an overview of expenditure patterns, budget discipline, and spending performance. " +
+            "Review key metrics below for detailed category breakdowns and personalized optimization insights."
+        );
 
-    /* =====================================================
-            EXECUTIVE SUMMARY
-    ===================================================== */
+    doc
+        .font(FONTS.regular)
+        .fontSize(12)
+        .fillColor(COLORS.text)
+        .text(summaryText, MARGIN_LEFT + 18, y + 16, {
+            width:     CONTENT_WIDTH - 36,
+            align:     "justify",
+            lineGap:   4,
+            height:    summaryCardH - 32,
+            ellipsis:  true,
+        });
 
-    const summaryCardHeight = 175;
+    y += summaryCardH + GAP_SECTION; // 115 + 28 = 143
 
-    drawCard(
-        doc,
-        MARGIN_LEFT,
-        y,
-        CONTENT_WIDTH,
-        summaryCardHeight
-    );
+    // ── 3. KPI Section (4 Equal Cards) ──────────────────────
+    drawSectionLabel(doc, "Key Performance Indicators", MARGIN_LEFT, y);
+    y += 24;
 
-    drawHeading(
-        doc,
-        "Executive Summary",
-        MARGIN_LEFT + 24,
-        y + 20
-    );
+    const healthScore = isNoData ? 100 : safeAmount(reportData.healthScore);
+    let healthStatus = "Good Standing";
+    let healthColor = COLORS.primary;
+    if (healthScore >= 80) { healthStatus = "Excellent Financial Health"; healthColor = COLORS.success; }
+    else if (healthScore >= 60) { healthStatus = "Good Standing"; healthColor = COLORS.warning; }
+    else { healthStatus = "Needs Attention"; healthColor = COLORS.danger; }
 
-    drawBody(
-        doc,
-        reportData.aiSummary ||
-        "No AI summary available for this reporting period.",
-        MARGIN_LEFT + 24,
-        y + 52,
-        {
-            width: CONTENT_WIDTH - 48,
-            align: "justify",
-            lineGap: 4
-        }
-    );
-
-    y += summaryCardHeight + 25;
-
-    /* =====================================================
-            KPI CARDS
-    ===================================================== */
-
-    const cardWidth = GRID.FOUR_COLUMNS.width;
-    const cardHeight = 95;
-
-    const healthScore = reportData.healthScore;
-
-    let healthColor = COLORS.danger;
-    if (healthScore >= 90) {
-        healthColor = COLORS.success;
-    } else if (healthScore >= 70) {
-        healthColor = COLORS.warning;
-    }
-
-    const cards = [
+    const kpis = [
         {
             title: "Total Spending",
-            value: formatCurrency(reportData.totalSpending),
-            color: null
+            value: isNoData ? "₹0.00" : formatCurrency(safeAmount(reportData.totalSpending)),
+            desc:  "Monthly Expenses",
+            color: COLORS.title,
         },
         {
             title: "Transactions",
-            value: reportData.totalTransactions,
-            color: null
+            value: String(reportData.totalTransactions ?? 0),
+            desc:  "Total Recorded",
+            color: COLORS.title,
         },
         {
-            title: "Average / Day",
-            value: formatCurrency(reportData.averageDaily),
-            color: null
+            title: "Avg / Day",
+            value: isNoData ? "₹0.00" : formatCurrency(safeAmount(reportData.averageDaily)),
+            desc:  "Daily Average",
+            color: COLORS.title,
         },
         {
             title: "Health Score",
-            value: `${healthScore}/100`,
-            color: healthColor
-        }
+            value: `${healthScore} / 100`,
+            desc:  healthStatus,
+            color: healthColor,
+        },
     ];
 
-    cards.forEach((card, index) => {
+    const kpiH = 92;
+    kpis.forEach((kpi, i) => {
+        const x = KPI_X[i];
+        const cardW = KPI_CARD.width;
+        drawKPICard(doc, x, y, cardW, kpiH);
 
-        const x = MARGIN_LEFT + index * (cardWidth + GAP_X);
+        // Small Title (10px)
+        drawLabel(doc, kpi.title, x + 12, y + 12);
 
-        drawCard(
-            doc,
-            x,
-            y,
-            cardWidth,
-            cardHeight
-        );
+        // Large Value — Auto-scales font size so long values NEVER overflow!
+        drawAutoCardValue(doc, kpi.value, x + 12, y + 30, cardW - 24, 20, kpi.color);
 
-        drawMuted(
-            doc,
-            card.title,
-            x + 18,
-            y + 20
-        );
-
-        if (card.color) {
-            doc.save();
-            doc.fillColor(card.color);
-        }
-
-        drawCardValue(
-            doc,
-            String(card.value),
-            x + 18,
-            y + 46
-        );
-
-        if (card.color) {
-            doc.restore();
-        }
-
+        // Small Description sub-text (9px)
+        drawCaption(doc, kpi.desc, x + 12, y + 64, {
+            width:     cardW - 24,
+            lineBreak: false,
+            ellipsis:  true,
+        });
     });
 
-    y += cardHeight + 30;
+    y += kpiH + GAP_SECTION;
 
-    /* =====================================================
-            FINANCIAL HIGHLIGHTS
-    ===================================================== */
+    // ── 4. Financial Highlights (Two-Column Panel) ─────────
+    drawSectionLabel(doc, "Financial Highlights", MARGIN_LEFT, y);
+    y += 24;
 
-    const highlightsCardHeight = 190;
+    const highlightsH = 150;
+    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, highlightsH, { shadow: true });
 
-    drawCard(
+    const halfW    = GRID.TWO.width;
+    const leftX    = MARGIN_LEFT + 18;
+    const rightX   = COL_RIGHT + 18;
+    const colInW   = halfW - 36;
+    const rowGap   = 68;
+    let hy         = y + 14;
+
+    const sortedCats = [...(reportData.categoryBreakdown || [])]
+        .sort((a, b) => safeAmount(b.amount) - safeAmount(a.amount));
+    const highestCat = sortedCats[0] || reportData.highestCategory || null;
+    const preferred = [...(reportData.paymentMethods || [])]
+        .sort((a, b) => safeAmount(b.percentage) - safeAmount(a.percentage))[0] || null;
+
+    // Left Column Item 1: Highest Single Expense
+    drawLabel(doc, "Highest Single Expense", leftX, hy);
+    drawAutoCardValue(
         doc,
-        MARGIN_LEFT,
-        y,
-        CONTENT_WIDTH,
-        highlightsCardHeight
+        isNoData ? "₹0.00" : formatCurrency(safeAmount(reportData.highestExpense?.amount)),
+        leftX, hy + 14, colInW, 20, COLORS.title
+    );
+    drawCaption(
+        doc,
+        isNoData ? "No expenses" : safeStr(reportData.highestExpense?.category, "Uncategorized"),
+        leftX, hy + 38, { width: colInW, ellipsis: true }
     );
 
-    drawHeading(
+    // Left Column Item 2: Highest Category
+    drawLabel(doc, "Highest Category", leftX, hy + rowGap);
+    drawAutoCardValue(
         doc,
-        "Financial Highlights",
-        MARGIN_LEFT + 24,
-        y + 20
+        isNoData ? "None" : safeStr(highestCat?.category),
+        leftX, hy + rowGap + 14, colInW, 18, COLORS.title
+    );
+    drawCaption(
+        doc,
+        (isNoData || !highestCat) ? "No category data" : `${highestCat.percentage?.toFixed(1) ?? "0"}% of total spend`,
+        leftX, hy + rowGap + 38, { width: colInW, ellipsis: true }
     );
 
-    const leftX = MARGIN_LEFT + 24;
-    const rightX = PAGE_WIDTH / 2 + 14;
-    const colWidth = (CONTENT_WIDTH / 2) - 48;
-
-    const startY = y + 58;
-    const rowGap = 62;
-
-    // --------------------------------------------------
-    // Left Column
-    // --------------------------------------------------
-
-    drawMuted(
+    // Vertical Divider
+    drawVerticalDivider(
         doc,
-        "Highest Expense",
-        leftX,
-        startY
+        MARGIN_LEFT + halfW + GAP_SECTION / 2,
+        y + 12,
+        highlightsH - 24,
+        COLORS.border,
+        0.75
     );
 
-    drawCardValue(
+    // Right Column Item 1: Most Expensive Day
+    drawLabel(doc, "Most Expensive Day", rightX, hy);
+    drawAutoCardValue(
         doc,
-        `${formatCurrency(reportData.highestExpense.amount)}`,
-        leftX,
-        startY + 18
+        (isNoData || !reportData.mostExpensiveDay?.date) ? "None" : formatDate(reportData.mostExpensiveDay?.date),
+        rightX, hy + 14, colInW, 18, COLORS.title
+    );
+    drawCaption(
+        doc,
+        isNoData ? "No transaction activity" : `${formatCurrency(safeAmount(reportData.mostExpensiveDay?.amount))} spent`,
+        rightX, hy + 38, { width: colInW, ellipsis: true }
     );
 
-    drawMuted(
+    // Right Column Item 2: Preferred Payment Method
+    drawLabel(doc, "Preferred Payment Method", rightX, hy + rowGap);
+    drawAutoCardValue(
         doc,
-        reportData.highestExpense.category,
-        leftX,
-        startY + 44,
-        { width: colWidth }
+        (isNoData || !preferred) ? "None" : safeStr(preferred?.name),
+        rightX, hy + rowGap + 14, colInW, 18, COLORS.title
+    );
+    drawCaption(
+        doc,
+        (isNoData || !preferred) ? "No payment data" : `${preferred.percentage?.toFixed(1)}% of transactions`,
+        rightX, hy + rowGap + 38, { width: colInW, ellipsis: true }
     );
 
-    drawMuted(
-        doc,
-        "Highest Category",
-        leftX,
-        startY + rowGap
-    );
+    y += highlightsH + GAP_SECTION;
 
-    drawCardValue(
-        doc,
-        formatCurrency(reportData.highestCategory.amount),
-        leftX,
-        startY + rowGap + 18
-    );
+    // ── 5. Overall Financial Review ──────────────────────────
+    drawSectionLabel(doc, "Overall Financial Review", MARGIN_LEFT, y);
+    y += 24;
 
-    drawMuted(
-        doc,
-        reportData.highestCategory.category,
-        leftX,
-        startY + rowGap + 44,
-        { width: colWidth }
-    );
+    const reviewH = 110;
+    drawCard(doc, MARGIN_LEFT, y, CONTENT_WIDTH, reviewH, { shadow: true });
 
-    // --------------------------------------------------
-    // Right Column
-    // --------------------------------------------------
-
-    drawMuted(
-        doc,
-        "Most Expensive Day",
-        rightX,
-        startY
-    );
-
-    drawCardValue(
-        doc,
-        formatCurrency(reportData.mostExpensiveDay.amount),
-        rightX,
-        startY + 18
-    );
-
-    drawMuted(
-        doc,
-        formatDate(reportData.mostExpensiveDay.date),
-        rightX,
-        startY + 44,
-        { width: colWidth }
-    );
-
-    drawMuted(
-        doc,
-        "Preferred Payment",
-        rightX,
-        startY + rowGap
-    );
-
-    const preferredPayment =
-        reportData.paymentMethods.length > 0
-            ? reportData.paymentMethods.sort(
-                  (a, b) => b.percentage - a.percentage
-              )[0]
-            : null;
-
-    drawCardValue(
-        doc,
-        preferredPayment ? preferredPayment.name : "-",
-        rightX,
-        startY + rowGap + 18
-    );
-
-    drawMuted(
-        doc,
-        preferredPayment ? `${preferredPayment.percentage}% of transactions` : "",
-        rightX,
-        startY + rowGap + 44,
-        { width: colWidth }
-    );
-
-    /* --------------------------------------------------
-            Divider
-    -------------------------------------------------- */
+    const reviewText = isNoData
+        ? "No transaction activity recorded for this month. Once expenses are logged, this section will provide comprehensive spending analysis."
+        : safeStr(
+            reportData.overallReview,
+            "Your financial activity during this period reflects controlled expenditure across core necessities with room for optimization. " +
+            "Maintaining regular logging and establishing weekly spending caps will enhance budget predictability for upcoming reporting cycles."
+        );
 
     doc
-        .moveTo(PAGE_WIDTH / 2, y + 45)
-        .lineTo(PAGE_WIDTH / 2, y + highlightsCardHeight - 20)
-        .strokeColor(COLORS.border)
-        .lineWidth(1)
-        .stroke();
+        .font(FONTS.regular)
+        .fontSize(12)
+        .fillColor(COLORS.text)
+        .text(reviewText, MARGIN_LEFT + 18, y + 16, {
+            width:    CONTENT_WIDTH - 36,
+            align:    "justify",
+            lineGap:  4,
+            height:   reviewH - 32,
+            ellipsis: true,
+        });
 
-    y += highlightsCardHeight + 25;
-
-    /* =====================================================
-            OVERALL FINANCIAL REVIEW
-    ===================================================== */
-
-    const reviewCardHeight = 130;
-
-    drawCard(
-        doc,
-        MARGIN_LEFT,
-        y,
-        CONTENT_WIDTH,
-        reviewCardHeight
-    );
-
-    drawHeading(
-        doc,
-        "Overall Financial Review",
-        MARGIN_LEFT + 24,
-        y + 20
-    );
-
-    drawBody(
-        doc,
-        reportData.overallReview ||
-        "No AI review available for this reporting period.",
-        MARGIN_LEFT + 24,
-        y + 50,
-        {
-            width: CONTENT_WIDTH - 48,
-            align: "justify",
-            lineGap: 4
-        }
-    );
-
-    y += reviewCardHeight + 30;
-
-    /* =====================================================
-            REPORT GENERATED INFO
-    ===================================================== */
-
-    drawMuted(
-        doc,
-        `Report generated on ${formatDate(reportData.generatedAt)}`,
-        MARGIN_LEFT,
-        y
-    );
-
-    drawMuted(
-        doc,
-        "This report was automatically generated using AI-powered financial analytics.",
-        MARGIN_LEFT,
-        y + 16,
-        {
-            width: CONTENT_WIDTH
-        }
-    );
-
-    /* =====================================================
-            FOOTER
-    ===================================================== */
-
+    // ── 6. Footer ───────────────────────────────────────────
     drawFooter(doc, 1);
-
 }

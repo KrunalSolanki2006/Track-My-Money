@@ -1,7 +1,7 @@
 import { ChartJSNodeCanvas } from "chartjs-node-canvas";
 
-const width = 900;
-const height = 450;
+const width = 700;
+const height = 550;
 
 const chartCanvas = new ChartJSNodeCanvas({
     width,
@@ -10,81 +10,70 @@ const chartCanvas = new ChartJSNodeCanvas({
 });
 
 // ===================================================
-// Category Doughnut Chart
+// Category Doughnut Chart (Primary Blue Palette)
 // ===================================================
 
 export const generateCategoryChart = async (categories) => {
 
     const configuration = {
-
         type: "doughnut",
-
         data: {
-
-            labels: categories.map(c => c.name),
-
+            labels: (categories || []).map(c => c.category || c.name || "Other"),
             datasets: [
-
                 {
-
-                    data: categories.map(c => c.amount),
-
+                    data: (categories || []).map(c => c.amount),
                     backgroundColor: [
-
-                        "#4F46E5",
-                        "#06B6D4",
-                        "#10B981",
-                        "#F59E0B",
-                        "#EF4444",
-                        "#8B5CF6",
-                        "#EC4899",
-                        "#14B8A6",
-                        "#64748B"
-
+                        "#2563EB", // Primary Blue
+                        "#F97316", // Orange (Food & Dining)
+                        "#14B8A6", // Teal (Transportation)
+                        "#8B5CF6", // Purple (Entertainment)
+                        "#EC4899", // Pink (Shopping)
+                        "#EF4444", // Red (Health / Insurance)
+                        "#06B6D4", // Cyan (Travel)
+                        "#6366F1", // Indigo (Education)
+                        "#16A34A"  // Green (Income / Savings)
                     ],
-
-                    borderWidth: 2,
-
+                    borderWidth: 3,
                     borderColor: "#FFFFFF"
-
                 }
-
             ]
-
         },
-
         options: {
-
             responsive: false,
-
-            cutout: "60%",
-
+            cutout: "55%",
             plugins: {
-
                 legend: {
-
-                    position: "right",
-
+                    display: true,
+                    position: "bottom",
                     labels: {
-
+                        boxWidth: 18,
+                        boxHeight: 18,
+                        padding: 16,
+                        usePointStyle: false,
                         font: {
-
-                            size: 14
-
-                        }
-
+                            size: 22,
+                            weight: "bold",
+                            family: "Helvetica"
+                        },
+                        color: "#0F172A"
                     }
-
+                },
+                tooltip: {
+                    enabled: false
                 }
-
+            },
+            layout: {
+                padding: {
+                    top: 10,
+                    bottom: 15,
+                    left: 10,
+                    right: 10
+                }
             }
-
         }
-
     };
 
     return await chartCanvas.renderToBuffer(configuration);
-
 };
 
 // ===================================================
@@ -94,85 +83,46 @@ export const generateCategoryChart = async (categories) => {
 export const generateDailyTrendChart = async (trend) => {
 
     const configuration = {
-
         type: "line",
-
         data: {
-
-            labels: trend.map(t => t.date),
-
+            labels: (trend || []).map(t => t.date),
             datasets: [
-
                 {
-
                     label: "Daily Spending",
-
-                    data: trend.map(t => t.amount),
-
-                    borderColor: "#4F46E5",
-
-                    backgroundColor: "rgba(79,70,229,0.15)",
-
+                    data: (trend || []).map(t => t.amount),
+                    borderColor: "#2563EB",
+                    backgroundColor: "rgba(37,99,235,0.12)",
                     fill: true,
-
                     tension: 0.35,
-
                     pointRadius: 4,
-
-                    pointBackgroundColor: "#4F46E5"
-
+                    pointBackgroundColor: "#2563EB"
                 }
-
             ]
-
         },
-
         options: {
-
             responsive: false,
-
             plugins: {
-
                 legend: {
-
                     display: false
-
                 }
-
             },
-
             scales: {
-
                 x: {
-
                     grid: {
-
                         display: false
-
                     }
-
                 },
-
                 y: {
-
                     beginAtZero: true,
-
                     grid: {
-
-                        color: "#EEEEEE"
-
+                        color: "#F1F5F9"
                     }
-
                 }
-
             }
-
         }
-
     };
 
     return await chartCanvas.renderToBuffer(configuration);
-
 };
 
 // ===================================================
@@ -182,73 +132,48 @@ export const generateDailyTrendChart = async (trend) => {
 export const generateComparisonChart = async (comparison) => {
 
     const configuration = {
-
         type: "bar",
-
         data: {
-
             labels: [
-
-                "Previous",
-
-                "Current"
-
+                "Previous Month",
+                "Current Month"
             ],
-
             datasets: [
-
                 {
-
                     data: [
-
-                        comparison.previousMonth,
-
-                        comparison.currentMonth
-
+                        comparison?.previousMonth || 0,
+                        comparison?.currentMonth || 0
                     ],
-
                     backgroundColor: [
-
                         "#CBD5E1",
-
-                        "#4F46E5"
-
-                    ]
-
+                        "#2563EB"
+                    ],
+                    borderRadius: 4
                 }
-
             ]
-
         },
-
         options: {
-
             responsive: false,
-
             plugins: {
-
                 legend: {
-
                     display: false
-
                 }
-
             },
-
             scales: {
-
                 y: {
-
-                    beginAtZero: true
-
+                    beginAtZero: true,
+                    grid: {
+                        color: "#F1F5F9"
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
                 }
-
             }
-
         }
-
     };
 
     return await chartCanvas.renderToBuffer(configuration);
-
 };
