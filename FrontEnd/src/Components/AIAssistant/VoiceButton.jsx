@@ -1,47 +1,86 @@
 import { motion } from "framer-motion";
 import { Mic, MicOff } from "lucide-react";
 
-const VoiceButton = ({ isListening, onClick }) => {
+const VoiceButton = ({
+  isListening = false,
+  isTyping = false,
+  onClick,
+}) => {
   return (
-    <motion.button
-      type="button"
-      onClick={onClick}
-      whileTap={{ scale: 0.92 }}
-      whileHover={{ scale: 1.05 }}
-      animate={
-        isListening
-          ? {
-              scale: [1, 1.08, 1],
-            }
-          : {}
-      }
-      transition={{
-        duration: 1,
-        repeat: isListening ? Infinity : 0,
-      }}
-      className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300
-        ${
-          isListening
-            ? "bg-red-500 text-white shadow-lg shadow-red-500/30"
-            : "bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-[#262626] dark:text-gray-200 dark:hover:bg-[#333333]"
-        }`}
-    >
-      {/* Ripple Animation */}
-      {isListening && (
+    <div className="relative flex items-center justify-center">
+
+      {/* Outer ripple rings (only while listening) */}
+      {isListening && !isTyping && (
         <>
-          <span className="absolute inset-0 rounded-full border-2 border-red-400 animate-ping"></span>
-          <span className="absolute inset-0 rounded-full border border-red-300 opacity-70 scale-125"></span>
+          <motion.span
+            className="absolute rounded-full"
+            style={{ border: "1.5px solid #836565", width: 44, height: 44 }}
+            animate={{ scale: [1, 1.7], opacity: [0.6, 0] }}
+            transition={{ duration: 1.3, repeat: Infinity, ease: "easeOut" }}
+          />
+          <motion.span
+            className="absolute rounded-full"
+            style={{ border: "1px solid #836565", width: 44, height: 44 }}
+            animate={{ scale: [1, 2.1], opacity: [0.4, 0] }}
+            transition={{ duration: 1.3, repeat: Infinity, ease: "easeOut", delay: 0.4 }}
+          />
+          <motion.span
+            className="absolute rounded-full"
+            style={{ border: "1px solid #836565", width: 44, height: 44 }}
+            animate={{ scale: [1, 2.6], opacity: [0.25, 0] }}
+            transition={{ duration: 1.3, repeat: Infinity, ease: "easeOut", delay: 0.8 }}
+          />
         </>
       )}
 
-      <div className="relative z-10">
-        {isListening ? (
-          <MicOff size={20} />
-        ) : (
-          <Mic size={20} />
-        )}
-      </div>
-    </motion.button>
+      {/* Core button */}
+      <motion.button
+        type="button"
+        onClick={onClick}
+        disabled={isTyping}
+        title={isListening ? "Stop Listening" : "Start Voice Input"}
+        whileTap={!isTyping ? { scale: 0.9 } : {}}
+        whileHover={!isTyping ? { scale: 1.07 } : {}}
+        animate={
+          isListening && !isTyping
+            ? {
+                boxShadow: [
+                  "0 0 0px rgba(131,101,101,0)",
+                  "0 0 18px rgba(131,101,101,0.7)",
+                  "0 0 0px rgba(131,101,101,0)",
+                ],
+              }
+            : { boxShadow: "none" }
+        }
+        transition={{ duration: 1.2, repeat: isListening ? Infinity : 0 }}
+        className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300"
+        style={
+          isTyping
+            ? { background: "#232323", opacity: 0.45, cursor: "not-allowed" }
+            : isListening
+            ? { background: "linear-gradient(135deg, #836565, #5e3f3f)" }
+            : {
+                background: "#242424",
+                border: "1px solid #333",
+              }
+        }
+      >
+        <motion.div
+          animate={isListening && !isTyping ? { scale: [1, 1.12, 1] } : {}}
+          transition={{ duration: 0.7, repeat: Infinity }}
+          className="relative z-10"
+        >
+          {isListening ? (
+            <MicOff size={18} className="text-white" />
+          ) : (
+            <Mic
+              size={18}
+              style={{ color: isTyping ? "#444" : "#836565" }}
+            />
+          )}
+        </motion.div>
+      </motion.button>
+    </div>
   );
 };
 

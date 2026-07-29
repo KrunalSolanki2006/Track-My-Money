@@ -365,3 +365,89 @@ export const compareMonths = async (userId, dateRange = null) => {
     percentage,
   };
 };
+
+// ======================================================
+// Compare Two Explicit Months
+// @param {string} userId
+// @param {Object} range1  — { startDate, endDate, label }
+// @param {Object} range2  — { startDate, endDate, label }
+//
+// Used when the user explicitly names both months:
+//   "Compare June and July"
+// ======================================================
+
+export const compareTwoMonths = async (userId, range1, range2) => {
+
+  const uid = new mongoose.Types.ObjectId(userId);
+
+  // Helper: aggregate total + category breakdown for a range
+  const fetchPeriod = async (range) => {
+    const start = new Date(range.startDate);
+    const end   = new Date(range.endDate);
+
+    const [totalResult, cats] = await Promise.all([
+
+      Expense.aggregate([
+        { $match: { userId: uid, date: { $gte: start, $lte: end } } },
+        { $group: { _id: null, total: { $sum: "$amount" } } },
+      ]),
+
+      Expense.aggregate([
+        { $match: { userId: uid, date: { $gte: start, $lte: end } } },
+        { $group: { _id: "$category", total: { $sum: "$amount" } } },
+        { $sort: { total: -1 } },
+      ]),
+
+    ]);
+
+    return {
+      label: range.label,
+      total: totalResult[0]?.total || 0,
+      categories: cats,
+    };
+  };
+
+  const [period1, period2] = await Promise.all([
+    fetchPeriod(range1),
+    fetchPeriod(range2),
+  ]);
+
+  const difference  = period2.total - period1.total;
+  const percentage  =
+    period1.total === 0
+      ? 100
+      : Number(((difference / period1.total) * 100).toFixed(2));
+
+  // Build per-category delta map
+  const catMap1 = Object.fromEntries(
+    period1.categories.map((c) => [c._id, c.total])
+  );
+  const catMap2 = Object.fromEntries(
+    period2.categories.map((c) => [c._id, c.total])
+  );
+
+  const allCategories = new Set([
+    ...Object.keys(catMap1),
+    ...Object.keys(catMap2),
+  ]);
+
+  const categoryChanges = [];
+
+  for (const cat of allCategories) {
+    const amt1  = catMap1[cat] || 0;
+    const amt2  = catMap2[cat] || 0;
+    const delta = amt2 - amt1;
+    categoryChanges.push({ category: cat, period1: amt1, period2: amt2, delta });
+  }
+
+  // Sort by absolute delta (biggest changes first)
+  categoryChanges.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+
+  return {
+    period1,
+    period2,
+    difference,
+    percentage,
+    categoryChanges: categoryChanges.slice(0, 5), // top 5 changing
+  };
+};

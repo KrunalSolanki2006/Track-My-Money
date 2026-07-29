@@ -1,38 +1,52 @@
 import { useEffect, useRef } from "react";
 import WelcomeMessage from "./WelcomeMessage";
-import ChatMessage from "./ChatMessages";
+import ChatMessage from "./ChatMessage";
 import TypingIndicator from "./TypingIndicator";
+import { AnimatePresence } from "framer-motion";
 
-const ChatMessages = ({ messages = [], isTyping = false }) => {
+const ChatMessages = ({
+  messages = [],
+  isTyping = false,
+  onSelectPrompt,
+}) => {
   const bottomRef = useRef(null);
 
+  /* Auto-scroll on every update — smooth always */
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({
-      behavior: "smooth",
-    });
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping]);
 
   return (
-    <div className="flex-1 overflow-y-auto px-6 py-6 bg-[#FFFFFF]  dark:bg-[#151515] ">
+    <div
+      className="flex-1 overflow-y-auto px-4 sm:px-6 py-6"
+      style={{ background: "#0f0f0f" }}
+    >
       {messages.length === 0 ? (
-        <WelcomeMessage />
+        /* Welcome screen */
+        <WelcomeMessage onSelectPrompt={onSelectPrompt} />
       ) : (
-        <>
-          <div className="max-w-4xl mx-auto space-y-6">
-            {messages.map((message) => (
+        <div className="max-w-3xl mx-auto space-y-5">
+          <AnimatePresence initial={false}>
+            {messages.map((msg) => (
               <ChatMessage
-                key={message.id}
-                role={message.role}
-                message={message.content}
-                time={message.time}
+                key={msg.id}
+                role={msg.role}
+                message={msg.content}
+                time={msg.time}
+                action={msg.action}
+                payload={msg.payload}
+                isStreaming={msg.isStreaming ?? false}
               />
             ))}
+          </AnimatePresence>
 
-            {isTyping && <TypingIndicator />}
+          {/* Typing indicator while awaiting API */}
+          <AnimatePresence>
+            {isTyping && <TypingIndicator key="typing" />}
+          </AnimatePresence>
 
-            <div ref={bottomRef} />
-          </div>
-        </>
+          <div ref={bottomRef} />
+        </div>
       )}
     </div>
   );

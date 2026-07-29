@@ -25,6 +25,7 @@ export const executeActions = async (actions, userId) => {
 
     case "ADD_EXPENSE":
     case "SEARCH_EXPENSE":
+    case "TODAY_EXPENSES":
     case "WEEKLY_EXPENSES":
     case "MONTHLY_EXPENSES":
     case "CATEGORY_EXPENSES":

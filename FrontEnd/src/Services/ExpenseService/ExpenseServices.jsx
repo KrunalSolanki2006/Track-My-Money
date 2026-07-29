@@ -60,8 +60,6 @@ export const selctedMonthDataExpenseHandler = async (FormDataMonth) => {
   }
 };
 
-
-
 export const addExpenseData = async (expense) => {
   try {
     const res = await fetch(`${API_BASE}/expense`, {
@@ -70,8 +68,10 @@ export const addExpenseData = async (expense) => {
       credentials: "include",
       body: JSON.stringify(expense),
     });
+
     const data = await res.json();
     if (!res.ok) throw data;
+
     return mapExpense(data);
   } catch (error) {
     throw error;

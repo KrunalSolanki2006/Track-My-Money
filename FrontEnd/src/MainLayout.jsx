@@ -1,11 +1,15 @@
 import { Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 
+import { useContext } from "react";
+import { CommonContext } from "./Context/CommonContext";
+
 function MainLayout() {
   const location = useLocation();
+  const { isLoggedIn } = useContext(CommonContext);
 
   const isLandingPage = location.pathname === "/";
-
+  
   return (
     <div className="min-h-screen bg-[#FFFFFF] dark:bg-[#0F0F0F] overflow-hidden">
       <AnimatePresence mode="wait">

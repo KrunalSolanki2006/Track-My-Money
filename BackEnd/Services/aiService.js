@@ -210,6 +210,7 @@ export const processMessage = async (message, userId) => {
         data: results,
         ...(r.report ? { report: r.report } : {}),
         ...(r.pdf ? { pdf: r.pdf } : {}),
+        ...(r.payload ? { payload: r.payload } : {}),
         ...(r.recommendation ? { recommendation: r.recommendation } : {}),
       };
     }
@@ -248,12 +249,28 @@ const buildResponseMessages = (results, generalChatReply) => {
 
     switch (r.action) {
 
+      // Expense actions — executors now return a ready message
       case "ADD_EXPENSE":
-        messages.push(
-          r.total === 1
-            ? "✅ Your expense has been added successfully."
-            : `✅ ${r.total} expenses have been added successfully.`
-        );
+      case "SEARCH_EXPENSE":
+      case "TODAY_EXPENSES":
+      case "WEEKLY_EXPENSES":
+      case "MONTHLY_EXPENSES":
+      case "CATEGORY_EXPENSES":
+        messages.push(r.message || "✅ Action completed.");
+        break;
+
+      // Budget actions
+      case "CREATE_BUDGET":
+      case "UPDATE_BUDGET":
+      case "DELETE_BUDGET":
+      case "BUDGET_STATUS":
+        messages.push(r.message || "✅ Budget action completed.");
+        break;
+
+      // Insight actions — executors now return a ready message
+      case "COMPARE_MONTHS":
+      case "DAILY_SPENDING_TREND":
+        messages.push(r.message || "📊 Analysis complete.");
         break;
 
       case "MONTHLY_REPORT":
@@ -264,21 +281,6 @@ const buildResponseMessages = (results, generalChatReply) => {
         messages.push(
           `${r.message || "💡 Here are your recommendations:"}\n\n${r.recommendation || ""}`
         );
-        break;
-
-      case "COMPARE_MONTHS":
-        messages.push(buildCompareMessage(r.data));
-        break;
-
-      case "DAILY_SPENDING_TREND":
-        messages.push("📈 Daily spending trend fetched.");
-        break;
-
-      case "CREATE_BUDGET":
-      case "UPDATE_BUDGET":
-      case "DELETE_BUDGET":
-      case "BUDGET_STATUS":
-        messages.push(r.message || "✅ Budget action completed.");
         break;
 
       case "ASK_FOLLOWUP":

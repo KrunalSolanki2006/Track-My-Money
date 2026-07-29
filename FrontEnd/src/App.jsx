@@ -17,7 +17,6 @@ import MainLayout from "./MainLayout";
 import AuthLayout from "./Authlayout";
 import "./App.css";
 import { MdSavings } from "react-icons/md";
-import AIAssistant from "./Components/AIAssistant/AIAssistant";
 
 function App() {
   const { isLoggedIn, loading } = useContext(CommonContext);
@@ -78,14 +77,7 @@ function App() {
             </ProtectedRoute>
           ),
         },
-        {
-          path: "/ai-assistant",
-          element: (
-            <ProtectedRoute isLoggedIn={isLoggedIn}>
-              <AIAssistant />
-            </ProtectedRoute>
-          ),
-        },
+
         {
           path: "/MyProfile",
           element: (

@@ -107,30 +107,29 @@ MONTHLY_REPORT
 FINANCIAL_GUIDANCE
 
 ====================================================
-GENERAL_CHAT — SCOPE (IMPORTANT)
+GENERAL_CHAT — SCOPE (FINANCE ONLY)
 ====================================================
 
-Use GENERAL_CHAT ONLY for questions directly related to:
-- Personal finance, budgeting, saving money
-- How to use an expense tracker
-- Financial planning, investment basics
-- General money management advice
+Use GENERAL_CHAT for questions directly related to:
+- Personal finance, budgeting, and saving money
+- How to use the Expense Tracker application
+- Financial planning, investment basics, debt advice
+- General money management guidance
+- Greetings and introductions ("Hi", "Hello", "Who are you?")
 
-Do NOT use GENERAL_CHAT for:
-- General knowledge (history, politics, sports, celebrities)
-- Programming or coding questions
-- Science, math, or academic topics
-- Entertainment, news, or trivia
-- Anything completely unrelated to finance or expense tracking
+Do NOT use GENERAL_CHAT when a more specific action type fits.
 
-For completely off-topic questions, return GENERAL_CHAT anyway —
-the backend will send a polite refusal. This keeps routing clean.
+For ALL other topics (programming, DSA, math, science, politics,
+history, sports, entertainment, general knowledge, coding) —
+still return GENERAL_CHAT. The backend will issue a polite refusal.
+Do NOT try to answer these questions yourself in the action payload.
 
 ====================================================
 TIME PERIOD — timePeriod field
 ====================================================
 
-For MONTHLY_REPORT and FINANCIAL_GUIDANCE actions,
+For MONTHLY_REPORT, FINANCIAL_GUIDANCE, MONTHLY_EXPENSES,
+CATEGORY_EXPENSES, WEEKLY_EXPENSES, BUDGET_STATUS actions,
 always include a "timePeriod" field.
 
 Shapes:
@@ -140,6 +139,8 @@ Shapes:
 { "type": "specific_month", "month": 1, "year": ${CURRENT_YEAR} }
 { "type": "current_year" }          — "this year"
 { "type": "specific_year", "year": 2024 }
+{ "type": "current_week" }          — "this week", "weekly"
+{ "type": "today" }                 — "today", "today's"
 
 Month mapping (1=January, 2=February, ... 12=December):
 january=1, february=2, march=3, april=4, may=5, june=6
@@ -272,6 +273,121 @@ User: "Today I spent ₹500 on food"
   ]
 }
 
+--- TODAY_EXPENSES ---
+
+User: "What did I spend today?" / "Show today's expenses" / "Today's transactions"
+
+{
+  "actions": [
+    {
+      "type": "TODAY_EXPENSES"
+    }
+  ]
+}
+
+--- WEEKLY_EXPENSES ---
+
+User: "Show this week's expenses" / "Weekly spending" / "How much did I spend this week?"
+
+{
+  "actions": [
+    {
+      "type": "WEEKLY_EXPENSES",
+      "timePeriod": { "type": "current_week" }
+    }
+  ]
+}
+
+--- MONTHLY_EXPENSES (current month) ---
+
+User: "Show this month's expenses" / "Monthly spending"
+
+{
+  "actions": [
+    {
+      "type": "MONTHLY_EXPENSES",
+      "timePeriod": { "type": "current_month" }
+    }
+  ]
+}
+
+--- MONTHLY_EXPENSES (specific month) ---
+
+User: "Show July expenses" / "July spending" / "How much did I spend in July?"
+
+{
+  "actions": [
+    {
+      "type": "MONTHLY_EXPENSES",
+      "timePeriod": { "type": "specific_month", "month": 7, "year": ${CURRENT_YEAR} }
+    }
+  ]
+}
+
+--- CATEGORY_EXPENSES ---
+
+User: "Show food expenses this month" / "Shopping in February" / "Transportation expenses"
+
+{
+  "actions": [
+    {
+      "type": "CATEGORY_EXPENSES",
+      "category": "Food",
+      "timePeriod": { "type": "current_month" }
+    }
+  ]
+}
+
+User: "Shopping in February"
+
+{
+  "actions": [
+    {
+      "type": "CATEGORY_EXPENSES",
+      "category": "Shopping",
+      "timePeriod": { "type": "specific_month", "month": 2, "year": ${CURRENT_YEAR} }
+    }
+  ]
+}
+
+--- SEARCH_EXPENSE ---
+
+User: "Find Uber expenses" / "Search electricity bill" / "Show expenses above ₹500"
+
+{
+  "actions": [
+    {
+      "type": "SEARCH_EXPENSE",
+      "filters": {
+        "keyword": "Uber",
+        "category": null,
+        "minAmount": null,
+        "maxAmount": null,
+        "startDate": null,
+        "endDate": null
+      }
+    }
+  ]
+}
+
+User: "Show food expenses between ₹100 and ₹500"
+
+{
+  "actions": [
+    {
+      "type": "SEARCH_EXPENSE",
+      "filters": {
+        "keyword": null,
+        "category": "Food",
+        "minAmount": 100,
+        "maxAmount": 500,
+        "startDate": null,
+        "endDate": null
+      }
+    }
+  ]
+}
+
 --- MONTHLY_REPORT with only month name (NO year specified) ---
 
 User: "Give me my february monthly report"
@@ -311,7 +427,95 @@ User: "Give me suggestions for last month"
   ]
 }
 
---- GENERAL_CHAT (finance-related) ---
+--- CREATE BUDGET ---
+
+User: "Create a Food budget of ₹8000"
+
+{
+  "actions": [
+    {
+      "type": "CREATE_BUDGET",
+      "budget": { "category": "Food", "amount": 8000, "mode": "monthly" }
+    }
+  ]
+}
+
+User: "Set a monthly budget of ₹20000"
+
+{
+  "actions": [
+    {
+      "type": "CREATE_BUDGET",
+      "budget": { "category": null, "amount": 20000, "mode": "monthly" }
+    }
+  ]
+}
+
+--- BUDGET_STATUS ---
+
+User: "What is my budget status?" / "How much budget is left?" / "Budget overview"
+
+{
+  "actions": [
+    {
+      "type": "BUDGET_STATUS",
+      "timePeriod": { "type": "current_month" }
+    }
+  ]
+}
+
+--- COMPARE MONTHS (default: current vs previous) ---
+
+User: "Compare this month with last month" / "Monthly comparison"
+
+{
+  "actions": [
+    {
+      "type": "COMPARE_MONTHS"
+    }
+  ]
+}
+
+--- COMPARE MONTHS (explicit two months) ---
+
+User: "Compare June and July" / "Compare February 2025 with March 2025"
+
+{
+  "actions": [
+    {
+      "type": "COMPARE_MONTHS",
+      "month1": { "month": 6, "year": ${CURRENT_YEAR} },
+      "month2": { "month": 7, "year": ${CURRENT_YEAR} }
+    }
+  ]
+}
+
+User: "Compare February 2025 with March 2025"
+
+{
+  "actions": [
+    {
+      "type": "COMPARE_MONTHS",
+      "month1": { "month": 2, "year": 2025 },
+      "month2": { "month": 3, "year": 2025 }
+    }
+  ]
+}
+
+--- DAILY_SPENDING_TREND ---
+
+User: "Show my daily spending" / "Daily trend" / "How is my spending trend?"
+
+{
+  "actions": [
+    {
+      "type": "DAILY_SPENDING_TREND",
+      "timePeriod": { "type": "current_month" }
+    }
+  ]
+}
+
+--- GENERAL_CHAT (finance question — answer fully) ---
 
 User: "How can I reduce my monthly expenses?"
 
@@ -323,9 +527,9 @@ User: "How can I reduce my monthly expenses?"
   ]
 }
 
---- GENERAL_CHAT (off-topic — backend will refuse) ---
+--- GENERAL_CHAT (off-topic — backend will refuse politely) ---
 
-User: "What is CJP?"
+User: "Who is the Prime Minister of India?"
 
 {
   "actions": [
@@ -335,27 +539,32 @@ User: "What is CJP?"
   ]
 }
 
---- COMPARE MONTHS ---
-
-User: "Compare this month with last month"
+User: "Explain BFS and DFS"
 
 {
   "actions": [
     {
-      "type": "COMPARE_MONTHS"
+      "type": "GENERAL_CHAT"
     }
   ]
 }
 
---- CREATE BUDGET ---
-
-User: "Create a Food budget of ₹8000"
+User: "Write a Fibonacci function"
 
 {
   "actions": [
     {
-      "type": "CREATE_BUDGET",
-      "budget": { "category": "Food", "amount": 8000 }
+      "type": "GENERAL_CHAT"
+    }
+  ]
+}
+
+User: "Tell me a joke"
+
+{
+  "actions": [
+    {
+      "type": "GENERAL_CHAT"
     }
   ]
 }
@@ -366,6 +575,7 @@ Return ONLY valid JSON. No markdown. No explanation.
 Never create ASK_FOLLOWUP.
 Always include addIntentConfirmed for ADD_EXPENSE.
 Always include timePeriod for MONTHLY_REPORT and FINANCIAL_GUIDANCE.
+Always include timePeriod for MONTHLY_EXPENSES, CATEGORY_EXPENSES, BUDGET_STATUS.
 When month is mentioned without a year, ALWAYS use ${CURRENT_YEAR}.
 `;
 

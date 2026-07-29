@@ -25,6 +25,7 @@ import { CommonContext } from "../../Context/CommonContext.jsx";
 import { ExpenseContext } from "../../Context/ExpenseContext.jsx";
 import { Menu, X } from "lucide-react";
 import TopExpense from "./TopExpense.jsx";
+import FloatingChatBot from "../AIAssistant/FloatingChatBot.jsx";
 
 function DashBoard() {
   const { totalExpense, loadingExpense } = useContext(ExpenseContext);
@@ -182,6 +183,7 @@ const getBudgetColor = (percent) => {
       <SideManu />
 
       <div className="bg-[#FFFFFF] sm:border rounded-2xl sm:border-[#b1b1b1] sm:dark:border-[#262626] dark:bg-[#0B0B0C] border border-[#b1b1b1] shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:m-3 mt-2 flex-1 flex flex-col p-2 sm:p-4 lg:p-5  overflow-hidden">
+        
         <div className="fixed top-0 left-0 right-0  min-[900px]:static landscape:relative bg-[#FFFFFF] dark:bg-[#0B0B0C] border-b border-[#F1F5F9] dark:border-[#262626] px-2 py-1 rounded-b-2xl sm:border-0 sm:rounded-none sm:px-0 sm:py-0 z-10">
           <div className="flex items-center  ">
             <button
@@ -465,7 +467,9 @@ const getBudgetColor = (percent) => {
               </div>
             )}
           </div>
+          
         </div>
+         <FloatingChatBot></FloatingChatBot>
       </div>
        
        
