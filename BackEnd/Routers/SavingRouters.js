@@ -12,12 +12,14 @@ import {
 } from "../Controller/GoalController.js";
 
 
+import { protect } from "../Middleware/authMiddleware.js";
+
 const SavingRoutes = express.Router();
 
-SavingRoutes.get("/", getSavingsReport);
-SavingRoutes.get("/AllGoalData", getAllGoalData);
-SavingRoutes.post("/", addGoal);
-SavingRoutes.put("/:id", updateGoal);
-SavingRoutes.delete("/:id", deleteGoal);
+SavingRoutes.get("/",protect, getSavingsReport);
+SavingRoutes.get("/AllGoalData",protect, getAllGoalData);
+SavingRoutes.post("/", protect,addGoal);
+SavingRoutes.put("/:id",protect, updateGoal);
+SavingRoutes.delete("/:id",protect, deleteGoal);
 
 export default SavingRoutes;

@@ -19,8 +19,17 @@ const CommonProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
   const [isCompactView, setIsCompactView] = useState(window.innerWidth < 1024);
+  const [userName, setUserName] = useState("")
+  const [userInfo, setUserInfo] = useState()
+
+  
+  const currentDate = new Date();
 
   const [CurrentMonth, SetCurrentMonth] = useState(true);
+  const [CalenderMonthValue, setCalenderMonthValue] = useState(currentDate.getMonth() + 1);
+  const [CalenderYearValue, setCalenderYearValue] = useState(new Date().getFullYear());
+
+
 
   useEffect(() => {
     const checkLogin = async () => {
@@ -30,6 +39,7 @@ const CommonProvider = ({ children }) => {
         });
 
         const data = await res.json();
+        setUserName(data.user.name)
         setIsLoggedIn(data.isLoggedIn);
       } catch {
         setIsLoggedIn(false);
@@ -51,9 +61,12 @@ const CommonProvider = ({ children }) => {
 
       const currentMonth = `${year}-${month}`;
 
+
       setmonthData(currentMonth);
 
       sessionStorage.setItem("monthData", currentMonth);
+
+    
 
       return;
     }
@@ -62,6 +75,8 @@ const CommonProvider = ({ children }) => {
 
 
     const date = new Date(year, month - 1);
+    const onlyYear = date.getFullYear();
+    
 
     const formatted = date.toLocaleString("default", {
       month: "long",
@@ -69,6 +84,7 @@ const CommonProvider = ({ children }) => {
     });
 
     setMonthDataValue(formatted);
+    setCalenderYearValue(onlyYear);
   }, [monthData]);
 
   useEffect(() => {
@@ -106,6 +122,17 @@ const CommonProvider = ({ children }) => {
 
         CurrentMonth,
         SetCurrentMonth,
+
+        CalenderMonthValue,
+        setCalenderMonthValue,
+
+        CalenderYearValue,
+        setCalenderYearValue,
+
+        userName,
+        setUserName,
+        userInfo, 
+        setUserInfo
       }}
     >
 

@@ -18,7 +18,7 @@ function Add_EditGoal({goal,setUpdateGoal}) {
     targetAmount: "",
   }); 
 
-  const { AllGoalData, setAllGoalData, setShowForm , showForm} = useContext(GoalContext);
+  const { setAllGoalData, setShowForm } = useContext(GoalContext);
 
    useEffect(() => {
       if (goal) {

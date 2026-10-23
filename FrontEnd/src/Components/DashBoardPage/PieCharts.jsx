@@ -5,11 +5,13 @@ import { BudgetContext } from "../../Context/BudgetContext";
 import { CommonContext } from "../../Context/CommonContext";
 import { generateChartData } from "../ChartsData";
 import { formatValue } from "../../Utils/CommonFunction.js";
+import CountUp from "react-countup";
+
 
 export default function PieCharts() {
   const { expenseData } = useContext(ExpenseContext);
   const { budgetData } = useContext(BudgetContext);
-  const { loadingExpense } = useContext(CommonContext);
+  const { loadingExpense,isCompactView } = useContext(CommonContext);
 
   const amount = budgetData?.totalBudget ?? 0;
 
@@ -17,15 +19,13 @@ export default function PieCharts() {
   const total = data.reduce((s, i) => s + i.value, 0);
 
   return (
-<div >
-  
-  <div className="mb-5">
-    <h2 className="text-xl font-semibold text-[#111827] dark:text-[#F5F5F5] text-center">
+<div className="w-fit p-2" >
+
+    <h2 className="text-xl font-semibold text-[#111827] dark:text-[#F5F5F5]  mb-5">
       Spending by Category
     </h2>
 
-  </div>
-
+  
   {loadingExpense && isLoggedIn ? (
     <div className="flex flex-col lg:flex-row items-center gap-8 animate-pulse">
       
@@ -47,7 +47,7 @@ export default function PieCharts() {
       </div>
     </div>
   ) : (
-    <div className="flex flex-col lg:flex-row items-center gap-8">
+    <div className="flex flex-col lg:flex-row items-center w-fit">
       
       {/* Pie Chart */}
       <div className="relative w-[250px] h-[250px]">
@@ -75,13 +75,23 @@ export default function PieCharts() {
           </p>
 
           <h2 className="text-2xl font-bold text-[#111827] dark:text-white">
-            ₹{total}
+             ₹
+                    <CountUp
+                      end={total}
+                      formattingFn={(value) =>
+                        isCompactView
+                          ? formatValue(value)
+                          : value.toLocaleString("en-IN")
+                      }
+                      duration={0.5}
+                    />
+          
           </h2>
         </div>
       </div>
 
       {/* Category List */}
-      <div className="flex-1 w-full max-h-60 p-3 space-y-3 overflow-y-auto">
+      <div className="w-60 max-h-60 p-3 space-y-3 overflow-y-auto">
         {data.map((item, i) => (
           <div
             key={i}
@@ -98,9 +108,21 @@ export default function PieCharts() {
               </p>
             </div>
 
+            
+
             <p className="text-sm font-medium text-[#111827] dark:text-white">
              ₹{" "}
-              {formatValue(item.value)}
+               
+                    <CountUp
+                      end={item.value}
+                      formattingFn={(value) =>
+                        isCompactView
+                          ? formatValue(value)
+                          : value.toLocaleString("en-IN")
+                      }
+                      duration={0.5}
+                    />
+              
             </p>
           </div>
         ))}

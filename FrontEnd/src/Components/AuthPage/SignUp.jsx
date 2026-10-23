@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { signUp, verifyOtp } from "../../Services/AuthService/AuthServices";
+import { signUp } from "../../Services/AuthService/AuthServices";
 import Images from "../../Image";
-import AuthUI from "../../Images/AuthPage.png";
 import appIcon from "../../Images/appicon.png";
 import { IoMdArrowBack } from "react-icons/io";
+import { FiMail, FiUser, FiLock, FiEye } from "react-icons/fi";
+import TextType from "./TextType";
 
 function SignUp() {
   const navigate = useNavigate();
@@ -16,8 +17,7 @@ function SignUp() {
     confirmpassword: "",
   });
 
-  const [showOtpModal, setShowOtpModal] = useState(false);
-  const [otp, setOtp] = useState("");
+  
 
   const [errors, setErrors] = useState([]);
 
@@ -29,218 +29,214 @@ function SignUp() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    setErrors([]);
+  setErrors([]);
 
-    try {
-      const response = await signUp(signupData);
+  try {
+    await signUp(signupData);
 
-      if (response.success) {
-        setShowOtpModal(true);
-      }
-    } catch (err) {
-      if (err?.errors) {
-        setErrors(err.errors);
-      } else if (err?.message) {
-        setErrors([{ msg: err.message }]);
-      } else {
-        setErrors([{ msg: "Signup failed" }]);
-      }
+    navigate("/SignIn");
+  } catch (err) {
+    if (err?.errors) {
+      setErrors(err.errors);
+    } else if (err?.message) {
+      setErrors([{ msg: err.message }]);
+    } else {
+      setErrors([{ msg: "Signup failed" }]);
     }
-  };
-
-  const verifyOtpHandler = async () => {
-    try {
-      const response = await verifyOtp({
-        email: signupData.email,
-        otp,
-      });
-
-      if (response.success) {
-        navigate("/SignIn");
-      }
-    } catch (err) {
-      setErrors([
-        {
-          msg: err?.message || "Invalid OTP",
-        },
-      ]);
-    }
-  };
+  }
+};
 
   return (
-    <div className="min-h-dvh flex flex-col bg-[#FFFFFF] dark:bg-[#0B0B0C] overflow-x-clip">
-      <div className="p-4 sm:p-6">
+    <div className="min-h-dvh flex flex-col bg-gradient-to-r from-white to-[#fffaf8] dark:from-[#070707] dark:to-[#050505]">
+      {/* Top toolbar */}
+      <div className="p-4 mb-5 md:mb-0 lg:mb-0">
         <button
           onClick={() => navigate("/")}
-          className="group flex items-center gap-3 rounded-2xl px-3 py-2 transition-all duration-300"
+          className="flex items-center gap-3 rounded-2xl px-3 py-2 transition-transform duration-200 hover:-translate-x-1"
         >
-          <div className="flex items-center justify-center rounded-full p-1 bg-[#836565] dark:bg-[#6B4F4F] shadow-md transition-all duration-300 group-hover:scale-110 group-hover:-translate-x-1">
-            <IoMdArrowBack
-              size={22}
-              className="text-white dark:text-[#F5F5F5]"
-            />
+          <div className="flex items-center justify-center rounded-full p-1 bg-[#836565] dark:bg-[#6B4F4F] shadow-md transition-transform duration-200">
+            <IoMdArrowBack size={20} className="text-white" />
           </div>
-
-          <p className="font-semibold text-base sm:text-lgtext-[#111827] dark:text-[#D4D4D4] transition-colors duration-300">
+          <p className="font-semibold text-base text-[#111827] dark:text-[#D4D4D4]">
             Back to Home
           </p>
         </button>
       </div>
 
-      <div className="flex-1 flex flex-col justify-start min-[900px]:justify-center items-center px-4 pb-6">
-        <div className="flex items-center gap-1 mb-5">
-          <div className="w-15 h-15">
-            <Images photo={appIcon} alt="App Icon" />
+      {/* Centered content */}
+      <div className="flex flex-col items-center justify-center min-[900px]:items-center  px-6 pb-16">
+        <div className="flex justify-center items-center">
+          <div className="w-15 h-15 md:w-18 md:h-18 lg:w-20 lg:h-20">
+            <Images photo={appIcon} />
           </div>
-          <p className="text-2xl  sm:text-4xl font-semibold text-[#6B4F4F] dark:text-[#836565]">
-            Track My Money
-          </p>
+          <TextType
+            className="
+    text-2xl md:text-4xl lg:text-5xl font-semibold
+    bg-gradient-to-r
+    from-[#7A5A5A] via-[#9A7B7B] to-[#C8A5A5]
+    dark:from-[#E8DADA] dark:via-[#C9A3A3] dark:to-[#9A7B7B]
+    bg-clip-text text-transparent
+    leading-relaxed
+    inline-block  
+  "
+            texts={["Track My Money"]}
+            speed={90}
+            pauseDuration={1500}
+            cursorCharacter="|"
+          />
         </div>
-        <div>
-          {showOtpModal ? (
-            <div className="  flex items-center justify-center px-4">
-              <div className="bg-[#FFFFFF] dark:bg-[#171717] w-full max-w-md rounded-2xl p-6 shadow-2xl">
-                <h2 className="text-2xl font-bold text-center mb-4 text-[#6B4F4F]">
-                  Verify OTP
-                </h2>
 
-                <p className="text-center text-sm text-gray-500 mb-5">
-                  Enter the OTP sent to your email
-                </p>
-
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={6}
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                  placeholder="Enter OTP"
-                  className="w-full border border-[#D6C2C2] dark:border-[#3A2F2F] rounded-2xl px-4 py-3 text-center text-2xl tracking-[12px] bg-[#FFFFFF] dark:bg-[#0F0F0F] text-[#111827] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] focus:border-[#6B4F4F]"
-                />
-
-                <button
-                  onClick={verifyOtpHandler}
-                  className="w-full mt-5 py-3 rounded-2xl bg-[#836565] hover:bg-[#6B4F4F] text-white font-semibold"
-                >
-                  Verify OTP
-                </button>
-              </div>
+        {/* Card */}
+        <div className="mt-10 bg-white dark:bg-[#0F0F0F] rounded-3xl shadow-2xl border border-[#836565] dark:border-[#674646]  overflow-hidden">
+          <div className="p-5">
+            {/* Brand + Title */}
+            <div className="text-center mb-2">
+              <h2 className="text-2xl md:text-3xl font-semibold mt-3 text-[#111827]  dark:text-[#FAFAFA]">
+                Create Account
+              </h2>
+              <p className="text-sm text-gray-400">
+  Create your account with your name, email, and password.
+</p>
             </div>
-          ) : (
-            <div
-              className="bg-[#FFFFFF] dark:bg-[#0F0F0F] flex flex-col lg:flex-row 
-                        rounded-2xl sm:rounded-4xl border border-[#836565] dark:border-[#674646] 
-                        text-[#111827]  dark:text-[#FAFAFA] shadow-lg overflow-hidden"
-            >
-              <div className="w-full  p-5 lg:p-10   flex flex-col justify-center">
-                <h2 className="text-2xl min-[900px]:text-3xl font-semibold text-center mb-6">
-                  Sign up to your account
-                </h2>
+               
+               {errors.length > 0 && (
+                <div className="mb-4 text-red-600 dark:text-red-400 text-sm">
+                  {errors.map((err, idx) => (
+                    <p key={idx}>{err.msg}</p>
+                  ))}
+                </div>
+              )}
+  
 
-                {errors.length > 0 && (
-                  <div className="mb-4 text-red-600 dark:text-red-400 text-sm">
-                    {errors.map((err, idx) => (
-                      <p key={idx}>{err.msg}</p>
-                    ))}
-                  </div>
-                )}
+               
+                <form onSubmit={handleSubmit} className="mt-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="flex flex-col">
-                    <label
-                      htmlFor="name"
-                      className="font-semibold text-gray-700 dark:text-[#FAFAFA] mb-1"
-                    >
-                      Name
-                    </label>
-                    <input
-                      type="text"
-                      name="name"
-                      placeholder="Enter your full Name"
-                      value={signupData.name}
-                      onChange={handleChange}
-                      className="border px-3 py-2 w-full  rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] text-gray-700 dark:text-[#FAFAFA] text-base   bg-[#FFFFFF] dark:bg-[#171717] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] dark:focus:ring-[#A78686] focus:border-[#6B4F4F] dark:focus:border-[#A78686] hover:border-[#6B4F4F] transition duration-200"
-                      required
-                    />
-                  </div>
+                     <div>
+                      <label
+                        htmlFor="name"
+                        className="block text-sm font-semibold text-[#111827]  dark:text-[#FAFAFA]  mb-2"
+                      >
+                        Name
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]">
+                          <FiUser />
+                        </span>
+                        <input
+                          type="text"
+                          name="name"
+                          id="name"
+                          placeholder="Enter Your Name"
+                          value={signupData.name}
+                          onChange={handleChange}
+                          className="pl-10 pr-3 py-3 w-full rounded-lg border border-[#D6C2C2] dark:border-[#3A2F2F] bg-white dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] focus:border-[#6B4F4F]"
+                          required
+                        />
+                      </div>
+                    </div>
+                    
+                    {/* Email */}
+                    <div>
+                      <label
+                        htmlFor="email"
+                        className="block text-sm font-semibold text-[#111827]  dark:text-[#FAFAFA]  mb-2"
+                      >
+                        Email
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]">
+                          <FiMail />
+                        </span>
+                        <input
+                          type="email"
+                          name="email"
+                          id="email"
+                          placeholder="you@example.com"
+                          value={signupData.email}
+                          onChange={handleChange}
+                          className="pl-10 pr-3 py-3 w-full rounded-lg border border-[#D6C2C2] dark:border-[#3A2F2F] bg-white dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] focus:border-[#6B4F4F]"
+                          required
+                        />
+                      </div>
+                    </div>
 
-                  <div className="flex flex-col">
-                    <label className="font-semibold text-gray-700 dark:text-[#FAFAFA] mb-1">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      name="email"
-                      placeholder="Enter your email address"
-                      value={signupData.email}
-                      onChange={handleChange}
-                      className="border px-3 py-2  w-full rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] text-gray-700 dark:text-[#FAFAFA] text-base  bg-[#FFFFFF] dark:bg-[#171717] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] dark:focus:ring-[#A78686] focus:border-[#6B4F4F] dark:focus:border-[#A78686] hover:border-[#6B4F4F] transition duration-200"
-                      required
-                    />
-                  </div>
+                    {/* Username */}
+                   
 
-                  <div className="flex flex-col">
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="font-bold text-[#6B7280] dark:text-[#FAFAFA]">
+                    {/* Password */}
+                    <div>
+                      <label className="block text-sm font-semibold text-[#111827]  dark:text-[#FAFAFA]  mb-2">
                         Password
                       </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]">
+                          <FiLock />
+                        </span>
+                        <input
+                          type="password"
+                          name="password"
+                          placeholder="Enter password"
+                          value={signupData.password}
+                          onChange={handleChange}
+                          className="pl-10 pr-10 py-3 w-full rounded-lg border border-[#D6C2C2] dark:border-[#3A2F2F] bg-white dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] focus:border-[#6B4F4F]"
+                          required
+                        />
+                      </div>
                     </div>
-                    <input
-                      type="password"
-                      name="password"
-                      placeholder="Create a strong password"
-                      value={signupData.password}
-                      onChange={handleChange}
-                      className="border px-3 py-2  w-full  rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] text-gray-700 dark:text-[#FAFAFA] text-base   bg-[#FFFFFF] dark:bg-[#171717] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] dark:focus:ring-[#A78686] 
-              focus:border-[#6B4F4F] dark:focus:border-[#A78686] hover:border-[#6B4F4F] transition duration-200"
-                      required
-                    />
+
+                    {/* Confirm Password */}
+                    <div>
+                      <label className="block text-sm font-semibold text-[#111827]  dark:text-[#FAFAFA]  mb-2">
+                        Confirm Password
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]">
+                          <FiLock />
+                        </span>
+                        <input
+                          type="password"
+                          name="confirmpassword"
+                          placeholder="Re-enter password"
+                          value={signupData.confirmpassword}
+                          onChange={handleChange}
+                          className="pl-10 pr-10 py-3 w-full rounded-lg border border-[#D6C2C2] dark:border-[#3A2F2F] bg-white dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] focus:border-[#6B4F4F]"
+                          required
+                        />
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="flex flex-col">
-                    <label
-                      htmlFor="confirmpassword"
-                      className="font-semibold text-gray-700 dark:text-[#FAFAFA] mb-1"
-                    >
-                      Confirm Password
-                    </label>
-                    <input
-                      type="password"
-                      name="confirmpassword"
-                      placeholder="Re-enter your password"
-                      value={signupData.confirmpassword}
-                      onChange={handleChange}
-                      className="border px-3 py-2 mb-4  w-full rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] text-gray-700 dark:text-[#FAFAFA] text-base   bg-[#FFFFFF] dark:bg-[#171717] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] dark:focus:ring-[#A78686] 
-              focus:border-[#6B4F4F] dark:focus:border-[#A78686] hover:border-[#6B4F4F] transition duration-200"
-                      required
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full h-10 min-[900px]:h-11  rounded-lg text-lg font-semibold text-white 
+                   <button
+                      type="submit"
+                      className="px-6 h-10 min-[900px]:h-11 w-full rounded-lg  font-semibold text-white 
                            bg-[#836565] hover:bg-[#6B4F4F] dark:bg-[#674646] dark:hover:bg-[#613939] 
-                           shadow-md hover:shadow-lg transition duration-200"
-                  >
-                    Sign Up
-                  </button>
-                </form>
+                           shadow-md hover:shadow-lg transition duration-200 text-base min-[900px]:text-lg mt-5"
+                    >
+                      Create Account
+                    </button>
 
-                <p className="text-sm mt-6 text-center text-[#6B7280] dark:text-[#A1A1AA]">
-                  Already have an account?{" "}
-                  <Link
-                    to="/SignIn"
-                    className="font-semibold hover:underline text-[#836565]"
-                  >
-                    Sign In
-                  </Link>
-                </p>
-              </div>
-            </div>
-          )}
+                  <div className="mt-6  text-center">
+                    <p className="text-sm text-[#6B7280] dark:text-[#A1A1AA]">
+                      Already have an account?{" "}
+                      <Link
+                        to="/SignIn"
+                        className="font-semibold text-[#836565] hover:underline"
+                      >
+                        Sign In
+                      </Link>
+                    </p>
+
+                   
+                  </div>
+
+                  
+                 
+                </form>
+              
+           </div>
         </div>
       </div>
     </div>

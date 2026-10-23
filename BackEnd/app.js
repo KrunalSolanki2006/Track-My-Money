@@ -1,76 +1,92 @@
-import express from "express";
+
+  import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
-import session from "express-session";
-import MongoStore from "connect-mongo";
+import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
-dotenv.config();
 import path from "path";
 
+dotenv.config();
 
-
+// Routes
 import expenseRoutes from "./Routers/expenseRoutes.js";
 import budgetRoutes from "./Routers/budgetRoutes.js";
 import AccountRoutes from "./Routers/accountRouters.js";
 import ProfileRoutes from "./Routers/myProfileRouters.js";
 import SavingRoutes from "./Routers/SavingRouters.js";
 import aiRoutes from "./Routers/aiRoutes.js";
-import { isAuthenticated } from "./Middleware/authMiddleware.js"
-
-const DB_PATH =
-  "mongodb+srv://ghanshyamsolanki7139_db_user:PASSWORD@ghanshyamcoding.ginoh6y.mongodb.net/ExpenseTracker?appName=GhanshyamCoding";
 
 const app = express();
 
 
-app.use(cors({
-  origin: "http://localhost:5173",
-  credentials: true,
-}));
+// ==========================================
+// MIDDLEWARE
+// ==========================================
 
+// CORS
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
 
+// Parse JSON
 app.use(express.json());
+
+// Parse form data
 app.use(express.urlencoded({ extended: true }));
+
+// Parse cookies
+app.use(cookieParser());
+
+// Static uploaded files
 app.use("/uploads", express.static("uploads"));
 
-app.use(session({
-  secret: "krunal Expense Tracker Website",
-  resave: false,
-  saveUninitialized: false,
-  store: MongoStore.create({
-    mongoUrl: DB_PATH,
-    collectionName: "sessions",
-  }),
-   cookie: {
-      httpOnly: true,
-    sameSite: "lax",
-    maxAge: 1000 * 60 * 60 * 24 * 30, // 30 days
 
-  },
-}));
+// ==========================================
+// ROUTES
+// ==========================================
 
-
+// Authentication
 app.use("/api/account", AccountRoutes);
 
-
-
-
+// Expense
 app.use("/api/expense", expenseRoutes);
+
+// Budget
 app.use("/api/budget", budgetRoutes);
+
+// Profile
 app.use("/api/profile", ProfileRoutes);
-app.use("/api/savingData",SavingRoutes);
-app.use("/api/ai",aiRoutes
-);
+
+// Saving
+app.use("/api/savingData", SavingRoutes);
+
+// AI
+app.use("/api/ai", aiRoutes);
+
+
+// ==========================================
+// REPORTS
+// ==========================================
 
 app.use(
-    "/reports",
-    express.static(path.join(process.cwd(), "Reports"))
+  "/reports",
+  express.static(path.join(process.cwd(), "Reports"))
 );
 
+
+// ==========================================
+// SERVER
+// ==========================================
 
 const PORT = 3000;
 
-mongoose.connect(DB_PATH)
+const DB_PATH = process.env.DB_PATH;
+
+mongoose
+  .connect(DB_PATH)
   .then(() => {
     console.log("Connected to MongoDB");
 
@@ -78,6 +94,6 @@ mongoose.connect(DB_PATH)
       console.log(`Server is running at http://localhost:${PORT}`);
     });
   })
-  .catch(err => {
-    console.log('Error Connecting to Mongo:', err);
+  .catch((err) => {
+    console.error("Error Connecting to Mongo:", err);
   });

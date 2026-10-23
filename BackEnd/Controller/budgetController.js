@@ -1,18 +1,19 @@
 import Budget from "../Models/Budget.js";
+import mongoose from "mongoose";
 
 export const addBudget = async (req, res) => {
   try {
-    if (!req.session.userId) {
+    if (!req.user._id) {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    const { amount, mode , date } = req.body;
+    const { amount, mode, date } = req.body;
 
     const budget = new Budget({
       amount,
       mode,
       date,
-      userId: req.session.userId,
+      userId: req.user._id,
     });
 
     await budget.save();
@@ -33,25 +34,23 @@ export const getBudgetData = async (req, res) => {
     const endDate = new Date(year, month + 1, 1);
 
     const data = await Budget.find({
-      userId: req.session.userId,
+      userId: req.user._id,
       date: {
         $gte: startDate,
         $lt: endDate,
       },
     }).sort({ date: -1 });
 
-   
     const totalBudget = data.reduce(
       (sum, item) => sum + Number(item.amount || 0),
-      0
+      0,
     );
 
     res.status(200).json({
       totalBudget,
       budgets: data,
-       // 👈 keep original data also
+      // 👈 keep original data also
     });
-
   } catch (error) {
     res.status(500).json({ message: "Error fetching data" });
   }
@@ -82,12 +81,12 @@ export const getCustomBudgetdata = async (req, res) => {
     });
 
     const budgets = await Budget.find({
-      userId: req.session.userId,
+      userId: req.user._id,
       $or: uniqueMonths.map((m) => ({
         $expr: {
           $and: [
             { $eq: [{ $year: "$date" }, m.year] },
-            { $eq: [{ $month: "$date" }, m.month + 1] }
+            { $eq: [{ $month: "$date" }, m.month + 1] },
           ],
         },
       })),
@@ -95,7 +94,7 @@ export const getCustomBudgetdata = async (req, res) => {
 
     const totalBudget = budgets.reduce(
       (sum, item) => sum + Number(item.amount || 0),
-      0
+      0,
     );
 
     // ✅ SAME FORMAT
@@ -103,7 +102,6 @@ export const getCustomBudgetdata = async (req, res) => {
       totalBudget,
       budgets,
     });
-
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Error fetching budget" });
@@ -113,7 +111,7 @@ export const getCustomBudgetdata = async (req, res) => {
 export const postselctedMonthDataBudget = async (req, res) => {
   try {
     // ✅ Check login
-    if (!req.session.userId) {
+    if (!req.user._id) {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
@@ -129,7 +127,7 @@ export const postselctedMonthDataBudget = async (req, res) => {
 
     // ✅ MongoDB filter (year + selected months)
     const budgets = await Budget.find({
-      userId: req.session.userId,
+      userId: req.user._id,
       $expr: {
         $and: [
           { $eq: [{ $year: "$date" }, Number(Year)] },
@@ -141,7 +139,7 @@ export const postselctedMonthDataBudget = async (req, res) => {
     // ✅ Total Budget
     const totalBudget = budgets.reduce(
       (sum, item) => sum + Number(item.amount || 0),
-      0
+      0,
     );
 
     // ✅ Final response (BEST PRACTICE)
@@ -149,32 +147,49 @@ export const postselctedMonthDataBudget = async (req, res) => {
       totalBudget,
       budgets,
     });
-
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Error fetching budget" });
   }
 };
 
-
 export const updateBudget = async (req, res) => {
   try {
     const { id } = req.params;
 
-  
+    // validate ObjectId
+    if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: "Invalid budget id",
+      });
+    }
+
     const updatedBudget = await Budget.findOneAndUpdate(
-      { _id: id, userId: req.session.userId },
-      req.body,
-      { new: true, runValidators: true },
+      {
+        _id: id,
+        userId: req.user._id,
+      },
+      {
+        amount: Number(req.body.amount),
+        date: req.body.date,
+      },
+      {
+        new: true,
+        runValidators: true,
+      },
     );
 
     if (!updatedBudget) {
-      return res.status(404).json({ message: "Budget not found" });
+      return res.status(404).json({
+        message: "Budget not found",
+      });
     }
 
     res.status(200).json(updatedBudget);
   } catch (error) {
-    console.log(error)
-    res.status(500).json({ message: "Error while updating budget" });
+    console.log(error);
+    res.status(500).json({
+      message: "Error while updating budget",
+    });
   }
 };

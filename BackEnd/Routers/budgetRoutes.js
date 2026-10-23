@@ -9,13 +9,15 @@ import {
 } from "../Controller/budgetController.js";
 
 
+import { protect } from "../Middleware/authMiddleware.js";
+
 const budgetRoutes = express.Router();
 
-budgetRoutes.get("/:startYear/:startMonth", getBudgetData);
-budgetRoutes.get("/range/:startDate/:endDate", getCustomBudgetdata);
-budgetRoutes.post("/selectedMonth", postselctedMonthDataBudget);
-budgetRoutes.post("/", addBudget);
-budgetRoutes.put("/:id", updateBudget);
+budgetRoutes.get("/:startYear/:startMonth",protect, getBudgetData);
+budgetRoutes.get("/range/:startDate/:endDate",protect, getCustomBudgetdata);
+budgetRoutes.post("/selectedMonth",protect, postselctedMonthDataBudget);
+budgetRoutes.post("/",protect,addBudget);
+budgetRoutes.put("/:id",protect, updateBudget);
 
 export default budgetRoutes;
 

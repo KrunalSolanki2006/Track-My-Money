@@ -15,9 +15,9 @@ function Monthselecter() {
   const [Step, setStep] = useState(1);
   const [selectedMonths, setSelectedMonths] = useState([]);
 
-  const { setExpenseData } = useContext(ExpenseContext);
+  const { setExpenseData,setInsights } = useContext(ExpenseContext);
   const { setBudgetData } = useContext(BudgetContext);
-  const { isLoggedIn, setMonthDataValue, SetCurrentMonth } =
+  const { isLoggedIn, setMonthDataValue, SetCurrentMonth, setCalenderMonthValue ,setCalenderYearValue} =
     useContext(CommonContext);
 
   const YearValue = new Date().getFullYear();
@@ -74,14 +74,22 @@ function Monthselecter() {
   ];
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    if (isLoggedIn) {
+  if (isLoggedIn) {
+    try {
+      if (FormDataMonth.MonthsData.length === 1) {
+        
+        SetCurrentMonth(true);
+        setCalenderMonthValue(FormDataMonth.MonthsData[0]);
+      } else {
+        SetCurrentMonth(false);
+      }
 
-      if(FormDataMonth.MonthsData.length === 1) SetCurrentMonth(true);
-      else SetCurrentMonth(false);
+      // Expenses + Insights
+      const { expenses, insights } =
+        await selctedMonthDataExpenseHandler(FormDataMonth);
 
-      const resExpense = await selctedMonthDataExpenseHandler(FormDataMonth);
       const resBudget = await selectedMonthDataBudgetHandler(FormDataMonth);
 
       let formatted;
@@ -91,21 +99,32 @@ function Monthselecter() {
           monthsFull[FormDataMonth.MonthsData[0] - 1] +
           " " +
           FormDataMonth.Year;
-
       } else {
         formatted =
-          FormDataMonth.MonthsData.map((m) => months[m - 1]).join(", ") +
+          FormDataMonth.MonthsData
+            .map((m) => months[m - 1])
+            .join(", ") +
           " " +
           FormDataMonth.Year;
       }
 
-      setExpenseData(resExpense.expenses);
+      console.log(FormDataMonth.Year)
+
+      setExpenseData(expenses);
+      setInsights(insights);
       setBudgetData(resBudget);
       setMonthDataValue(formatted);
-    }
+      setCalenderYearValue(FormDataMonth.Year);
 
-    closeForm();
-  };
+    } catch (error) {
+      console.error("Month selector error:", error);
+    }
+  }
+
+  closeForm();
+};
+
+
 
   const toggleMonth = (monthIndex) => {
     let updatedMonths;
@@ -191,19 +210,21 @@ function Monthselecter() {
 
               {Step === 2 && UserChoice === "Month Filter" && (
                 <>
+                 <p className="text-base font-semibold">Choose Year</p>
                   <input
                     type="number"
                     name="Year"
                     value={FormDataMonth.Year}
                     onChange={handleChange}
                     disabled={!isLoggedIn}
-                    className="border px-3 py-2 mb-4 w-full rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] text-gray-700
+                    className="border px-3 py-2  w-full rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] text-gray-700
 
                      dark:text-white 
                       text-lg  bg-[#FFFFFF] dark:bg-[#171717] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] dark:focus:ring-[#A78686] focus:border-[#6B4F4F] dark:focus:border-[#A78686] hover:border-[#6B4F4F] transition duration-200"
                     required
                   />
-
+                  
+                  <p className="text-base font-semibold ">Select Months</p>
                   <div className="grid grid-cols-3 gap-2">
                     {months.map((m, i) => (
                       <button

@@ -23,7 +23,7 @@ import { getDataForCustomDatePicker } from "../../Services/ExpenseService/Expens
 import { getBudgetForCustomDatePicker } from "../../Services/BudgetService/BudgetServices";
 
 function DateRangePicker({ setShowForm, setStep, SetCurrentMonth }) {
-  const { setExpenseData } = useContext(ExpenseContext);
+  const { setExpenseData,setInsights } = useContext(ExpenseContext);
 
   const { setBudgetData } = useContext(BudgetContext);
 
@@ -82,22 +82,25 @@ function DateRangePicker({ setShowForm, setStep, SetCurrentMonth }) {
 
   // Confirm
   const handleConfirm = async () => {
+  try {
     const start = format(range[0].startDate, "yyyy-MM-dd");
-
     const end = format(range[0].endDate, "yyyy-MM-dd");
 
-    const resExpense = await getDataForCustomDatePicker(start, end);
+    const { expenses, insights } =
+      await getDataForCustomDatePicker(start, end);
 
     const resBudget = await getBudgetForCustomDatePicker(start, end);
 
-    setExpenseData(resExpense);
-
+    setExpenseData(expenses);
+    setInsights(insights);
     setBudgetData(resBudget);
 
     setMonthDataValue(formatRange(start, end));
-
     setShowForm(false);
-  };
+  } catch (error) {
+    console.error(error);
+  }
+};
 
   // Reset
   const handleClear = () => {

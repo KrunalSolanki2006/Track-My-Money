@@ -12,7 +12,7 @@ import { useRef } from "react";
 
 function AddExpense({ id, onClose }) {
   const { handleAddExpense, expenseData } = useContext(ExpenseContext);
-  const { isLoggedIn } = useContext(CommonContext);
+  const { isLoggedIn ,CalenderMonthValue, CalenderYearValue} = useContext(CommonContext);
 
   const [error, setError] = useState("");
 
@@ -194,7 +194,7 @@ const expenseContainerRef = useRef(null);
         <form
           onSubmit={handleSubmit}
           onClick={(e) => e.stopPropagation()}
-          className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[#111827] dark:text-[#FAFAFA] z-[100] p-4 min-[500px]:p-6 min-[900px]:p-8 bg-[#FFFFFF] dark:bg-[#000000] rounded-2xl dark:border-[#674646] border-[#836565] border-2 w-[95vw] max-w-[520px] max-h-[65vh] overflow-hidden flex flex-col"
+          className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[#111827] dark:text-[#FAFAFA] z-[100] p-4 min-[500px]:p-6 min-[900px]:p-8 bg-[#FFFFFF] dark:bg-[#000000] rounded-2xl dark:border-[#674646] border-[#836565] border-2 w-[95vw] max-w-[520px] max-h-[100vh] overflow-hidden flex flex-col"
         >
           <div
             onClick={onClose}
@@ -372,7 +372,8 @@ const expenseContainerRef = useRef(null);
               onChange={(date) => handleMultiDateChange(index, date)}
               dateFormat="yyyy-MM-dd"
               placeholderText="Select date"
-              className="border px-3 py-2 w-full rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA]"
+              openToDate={new Date(CalenderYearValue, CalenderMonthValue - 1)}
+              className="border px-3 py-2 w-full rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA] "
             />
           </div>
         </div>
@@ -413,7 +414,7 @@ const expenseContainerRef = useRef(null);
           </div>
 
           {/* ---------------- FOOTER ---------------- */}
-          <div className="flex justify-between gap-3 pt-4  border-[#E5E7EB] dark:border-[#262626]">
+          <div className="flex justify-between gap-3 mt-5 border-[#E5E7EB] dark:border-[#262626]">
             {item ? (
               <button
                 type="button"
@@ -426,7 +427,7 @@ const expenseContainerRef = useRef(null);
               <button
                 type="button"
                 onClick={addMoreExpense}
-                className=" px-3 py-2 rounded-lg text-base font-semibold border border-[#836565] dark:border-[#674646] text-[#6B4F4F] dark:text-[#D4D4D4] hover:bg-[#F5EDED] dark:hover:bg-[#262626] transition duration-200"
+                className="px-0.5 py-1 md:px-1 md:py-2 lg:px-1 lg:py-2  rounded-lg text-base font-semibold border border-[#836565] dark:border-[#674646] text-[#6B4F4F] dark:text-[#D4D4D4] hover:bg-[#F5EDED] dark:hover:bg-[#262626] transition duration-200"
               >
                 + Add More Expense
               </button>
@@ -434,7 +435,7 @@ const expenseContainerRef = useRef(null);
 
             <button
               type="submit"
-              className=" px-3 py-2 rounded-lg text-base font-semibold text-white bg-[#836565] hover:bg-[#6B4F4F] dark:bg-[#674646] dark:hover:bg-[#613939] transition duration-200"
+              className="px-0.5 py-1 md:px-1 md:py-2 lg:px-1 lg:py-2  rounded-lg text-base font-semibold text-white bg-[#836565] hover:bg-[#6B4F4F] dark:bg-[#674646] dark:hover:bg-[#613939] transition duration-200"
             >
               {item
                 ? "Edit Expense"

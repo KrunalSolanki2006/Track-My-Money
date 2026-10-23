@@ -16,7 +16,8 @@ import { useContext } from "react";
 import MainLayout from "./MainLayout";
 import AuthLayout from "./Authlayout";
 import "./App.css";
-import { MdSavings } from "react-icons/md";
+import PrivacyPolicy from "./Components/PrivatePolicy";
+import TermsOfService from "./Components/TermsAndService";
 
 function App() {
   const { isLoggedIn, loading } = useContext(CommonContext);
@@ -84,6 +85,17 @@ function App() {
             <ProtectedRoute isLoggedIn={isLoggedIn}>
               <MyProfilePage />
             </ProtectedRoute>
+          ),
+        },
+        {
+          path: "/privacy-policy",
+          element: (
+              <PrivacyPolicy />
+          ),
+        },{
+          path: "/teams-and-service",
+          element: (
+              <TermsOfService />
           ),
         },
       ],

@@ -4,9 +4,7 @@ import { getYearData } from "../../Services/SavingService/SavingService";
 import CountUp from "react-countup";
 import { MdSavings } from "react-icons/md";
 import { IoStatsChartOutline } from "react-icons/io5";
-import { BsBarChartLine } from "react-icons/bs";
 import { CommonContext } from "../../Context/CommonContext";
-import { formatValue } from "../../Utils/CommonFunction.js";
 import Add_EditGoal from "./Add_EditGoal.jsx";
 import GoalProgress from "./GoalProgress.jsx";
 import { GoalContext } from "../../Context/GoalContext";
@@ -18,12 +16,13 @@ const SavingDashBoard = () => {
 
   const [UpdatedGoal, setUpdateGoal] = useState(null);
 
-  const { isCompactView, setIsCompactView, setOpen, open } =
+  const {setOpen, open , MonthDataValue } =
     useContext(CommonContext);
-  const { showForm, setShowForm } = useContext(GoalContext);
+  const { showForm } = useContext(GoalContext);
+
+  console.log("mkmkm", MonthDataValue)
 
   const textRef = useRef(null);
-  const [isOverflowing, setIsOverflowing] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -60,37 +59,49 @@ const SavingDashBoard = () => {
             />
           )}
 
+          <div className="flex flex-col">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111827] dark:text-[#FAFAFA]">
             Saving
           </h1>
+           <p
+                className="text-sm sm:text-xl tracking-tight font-bold text-[#6B7280]
+            dark:text-[#A1A1AA]"
+              >
+                {`Year : ${MonthDataValue.split(" ")[1]}`}
+              </p>
+              </div>
         </div>
 
         <div className="flex items-center justify-center">
-          <div className="grid grid-cols-2  gap-4   mb-3 mt-5  sm:pl-[20%]  sm:pr-[20%] ">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2  gap-4   mb-3 mt-5  sm:pl-[20%]  sm:pr-[20%] ">
             <div className="min-[900px]:h-32 rounded-2xl border   flex flex-col justify-center p-4 bg-[#FFFFFF]  dark:bg-[#151515] border-[#b1b1b1] dark:border-[#262626]  transition-all duration-200 hover:-translate-y-1 dark:hover:border-[#333333] shadow-[0_2px_10px_rgba(15,23,42,0.04)] ">
-              <MdSavings className="  mb-1 text-2xl rounded bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400" />
+              <div className="flex gap-6">
+              <MdSavings className="p-2 w-12 h-12 mt-2 rounded-full text-2xl  bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400" />
+              <div>
               <p className="lg:text-lg text-[#6B7280] dark:text-[#A1A1AA]">
                 Total Saving
               </p>
               {loadingData ? (
                 <div className="h-6 w-24 mt-1 rounded bg-[#FFFFFF]/5 backdrop-blur-sm  dark:bg-[#2A2A2A] animate-pulse "></div>
               ) : (
-                <h1 className="text-2xl font-bold tracking-tight lg:text-2xl  text-green-600 dark:text-green-400 truncate overflow-hidden whitespace-nowrap">
+                <h1 className="text-2xl font-semibold tracking-tight lg:text-3xl  text-green-600 dark:text-green-400 truncate overflow-hidden whitespace-nowrap">
                   ₹{" "}
                   <CountUp
                     end={SavingData.totalSaving}
                     formattingFn={(value) =>
-                      isCompactView
-                        ? formatValue(value)
-                        : value.toLocaleString("en-IN")
+                       value.toLocaleString("en-IN")
                     }
                     duration={0.8}
                   />
                 </h1>
               )}
             </div>
+            </div>
+            </div>
             <div className="min-[900px]:h-32 rounded-2xl border  flex flex-col justify-center p-4 bg-[#FFFFFF]  dark:bg-[#151515]  dark:border-[#262626] border-[#b1b1b1]  transition-all duration-200 hover:-translate-y-1 dark:hover:border-[#333333] shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
-              <IoStatsChartOutline className="text-2xl p-0.5 mb-1  bg-blue-100 dark:bg-blue-900/30  text-blue-600 dark:text-blue-400 rounded" />
+               <div className="flex gap-6">
+              <IoStatsChartOutline className="p-2 w-12 h-12 mt-2 rounded-full bg-blue-100 dark:bg-blue-900/30  text-blue-600 dark:text-blue-400 " />
+              <div>
               <p className="text-lg text-[#6B7280] dark:text-[#A1A1AA]">
                 Avg Monthly Saving
               </p>
@@ -99,26 +110,26 @@ const SavingDashBoard = () => {
               ) : (
                 <h1
                   ref={textRef}
-                  className="w-full overflow-hidden whitespace-nowrap text-2xl font-bold tracking-tight lg:text-2xl text-blue-600 dark:text-blue-400"
+                  className="w-full overflow-hidden whitespace-nowrap text-2xl font-semibold tracking-tight lg:text-3xl text-blue-600 dark:text-blue-400"
                 >
                   ₹{" "}
                   <CountUp
                     end={monthAverageSaving}
                     formattingFn={(value) =>
-                      isCompactView
-                        ? formatValue(value)
-                        : value.toLocaleString("en-IN")
+                       value.toLocaleString("en-IN")
                     }
                     duration={0.8}
                   />
                 </h1>
               )}
             </div>
+            </div>
+            </div>
           </div>
         </div>
 
         <div className="sm:flex gap-5">
-          <div className="w-full mb-5 sm::h-[50%]  border border-[#b1b1b1] dark:border-[#262626] dark:bg-[#0B0B0C] rounded-2xl  bg-[#FFFFFF]  ">
+          <div className="flex-1 mb-5 sm::h-[50%]  border border-[#b1b1b1] dark:border-[#262626] dark:bg-[#0B0B0C] rounded-2xl  bg-[#FFFFFF]  ">
             <GoalProgress
               totalSaving={SavingData.totalSaving}
               setUpdateGoal={setUpdateGoal}
@@ -128,7 +139,7 @@ const SavingDashBoard = () => {
           <div className={`sm:w-[40%] xl:w-[25%] rounded-2xl border border-[#b1b1b1] dark:border-[#262626] transition-all duration-200  hover:-translate-y-1 dark:hover:border-[#333333] ${loadingData ? "bg-[#FFFFFF]/5 backdrop-blur-sm dark:bg-[#2A2A2A] animate-pulse" : "bg-[#FFFFFF] dark:bg-[#1A1A1A]"}`}>
             {!loadingData && 
               <>
-                <p className="text-xl font-semibold tracking-tight text-center text-[#111827] dark:text-[#FAFAFA]">
+                <p className="text-xl font-semibold tracking-tight text-center text-[#111827] dark:text-[#FAFAFA] pt-4">
                Monthly Savings
                  </p>
              
@@ -148,18 +159,16 @@ const SavingDashBoard = () => {
                       className="flex items-center gap-2  tracking-tight font-boldracking-tight text-[#6B7280] dark:text-[#A1A1AA]"
                     >
                       <div>{index + 1}</div>
-                      <div className="font-semibold w-23 p-2">{monthName}
+                      <div className="font-semibold w-25 text-lg  p-2">{monthName}
                       </div>
                       <div className="font-extrabold">:</div>
                       <span
-                      className={`font-semibold ${item.saving >= 0 ? "text-green-600 dark:text-green-400" : "text-[#ff0000] dark:text-[#ff5959]"}`}>
+                      className={`font-semibold text-lg ${item.saving >= 0 ? "text-green-600 dark:text-green-400" : "text-[#ff0000] dark:text-[#ff5959]"}`}>
                         ₹{" "}
                         <CountUp
                           end={item.saving}
                           formattingFn={(value) =>
-                            isCompactView
-                              ? formatValue(value)
-                              : value.toLocaleString("en-IN")
+                             value.toLocaleString("en-IN")
                           }
                           duration={0.8}
                         />

@@ -17,7 +17,7 @@ const AIAssistant = () => {
   const [input, setInput] = useState("");
 
   const [isTyping, setIsTyping] = useState(false);
-  const [isListening, setIsListening] = useState(false);
+  const [isListening, setIsListening] = useState(false); 
 
   const recognitionRef = useRef(null);
   const transcriptRef = useRef("");

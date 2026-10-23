@@ -76,7 +76,6 @@ export const selectedMonthDataBudgetHandler = async (FormDataMonth) => {
 export const updateBudget = async (id, amount, date) => {
   try {
 
-    console.log("Hrloo,",id)
     const res = await fetch(`${API_BASE}/budget/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },

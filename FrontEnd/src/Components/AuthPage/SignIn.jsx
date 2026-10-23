@@ -1,17 +1,19 @@
 import { useState, useContext } from "react";
 import Images from "../../Image";
-import SignInImg from "../../Images/SignIn.png";
 import appIcon from "../../Images/appicon.png";
 import { useNavigate, NavLink, Link } from "react-router-dom";
 import { signIn } from "../../Services/AuthService/AuthServices";
 import { CommonContext } from "../../Context/CommonContext";
 import { IoMdArrowBack } from "react-icons/io";
+import { FiMail, FiUser, FiLock, FiEye } from "react-icons/fi";
+import TextType from "./TextType";
+import { getProfileData } from "../../Services/MyProfileService/ProfileService";
 
 function SignIn() {
   const [errors, setErrors] = useState([]);
   const [formData, setFormData] = useState({ email: "", password: "" });
   const navigate = useNavigate();
-  const { setIsLoggedIn } = useContext(CommonContext);
+  const { setIsLoggedIn,setUserInfo } = useContext(CommonContext);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -23,6 +25,9 @@ function SignIn() {
 
     try {
       await signIn(formData);
+      const userInfo = await getProfileData()
+    
+      setUserInfo(userInfo)
       setIsLoggedIn(true);
       navigate("/Dashboard");
     } catch (err) {
@@ -36,7 +41,7 @@ function SignIn() {
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#FFFFFF] dark:bg-[#0B0B0C] overflow-x-clip">
-      <div className="p-4 sm:p-6">
+      <div className="p-4 mb-5 md:mb-0 lg:mb-0 ">
         <button
           onClick={() => navigate("/")}
           className="group flex items-center gap-3 rounded-2xl px-3 py-2 transition-all duration-300 "
@@ -55,13 +60,27 @@ function SignIn() {
       </div>
 
       <div className="flex-1 flex flex-col justify-start min-[900px]:justify-center items-center px-4 pb-6">
-        <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-5 mt-2">
-          <div className="w-15 h-15">
+        <div className="flex items-center gap-2 sm:gap-3 mb-8 ">
+          <div className="w-15 h-15 md:w-18 md:h-18 lg:w-20 lg:h-20">
             <Images photo={appIcon} alt="App Icon" />
           </div>
-          <p className="text-2xl min-[900px]:text-4xl font-semibold text-[#6B4F4F] dark:text-[#836565]">
-            Track My Money
-          </p>
+        <TextType
+  className="
+    text-2xl md:text-4xl lg:text-5xl font-semibold
+    bg-gradient-to-r
+    from-[#7A5A5A] via-[#9A7B7B] to-[#C8A5A5]
+    dark:from-[#E8DADA] dark:via-[#C9A3A3] dark:to-[#9A7B7B]
+    bg-clip-text text-transparent
+    leading-relaxed
+    inline-block  
+    
+  "
+  texts={["Track My Money"]}
+  speed={90}
+  pauseDuration={1500}
+  cursorCharacter="|"
+/>
+
         </div>
 
         <div>
@@ -70,9 +89,9 @@ function SignIn() {
                         rounded-2xl border border-[#836565] dark:border-[#674646] 
                         text-[#111827]  dark:text-[#FAFAFA] shadow-lg overflow-hidden"
           >
-            <div className="w-full p-5 sm:p-10 flex flex-col justify-center">
-              <h2 className="text-2xl min-[900px]:text-3xl font-semibold text-center mb-6">
-                Sign in to your account
+            <div className="w-full  p-5 flex flex-col justify-center">
+              <h2 className="text-2xl min-[900px]:text-3xl font-semibold text-center mb-6 ">
+                Login to your account
               </h2>
 
               {errors.length > 0 && (
@@ -85,45 +104,50 @@ function SignIn() {
 
               <form
                 onSubmit={handleSubmit}
-                className="space-y-4 min-[500px]:space-y-5"
+                className="space-y-4 min-[500px]:space-y-5 mt-5"
               >
                 <div>
-                  <label htmlFor="email" className="block mb-1 font-semibold">
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-semibold text-[#111827]  dark:text-[#FAFAFA]  mb-2"
+                  >
                     Email
                   </label>
-                  <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="Enter your email"
-                    className="w-full px-3 py-2.5 text-base rounded-lg border border-[#D6C2C2] 
-                             dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#171717] 
-                             focus:outline-none focus:ring-2 focus:ring-[#C9A3A3]"
-                    required
-                  />
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]">
+                      <FiMail />
+                    </span>
+                    <input
+                      type="email"
+                      name="email"
+                      id="email"
+                      placeholder="you@example.com"
+                      value={formData.email}
+                      onChange={handleChange}
+                      className="pl-10 pr-3 py-3 w-full rounded-lg border border-[#D6C2C2] dark:border-[#3A2F2F] bg-white dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] focus:border-[#6B4F4F]"
+                      required
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="password"
-                    className="block mb-1 font-semibold"
-                  >
+                  <label className="block text-sm font-semibold text-[#111827]  dark:text-[#FAFAFA]  mb-2">
                     Password
                   </label>
-                  <input
-                    id="password"
-                    type="password"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    placeholder="Enter your password"
-                    className="w-full px-3 py-2.5 text-base rounded-lg border border-[#D6C2C2] 
-                             dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#171717] 
-                             focus:outline-none focus:ring-2 focus:ring-[#C9A3A3]"
-                    required
-                  />
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]">
+                      <FiLock />
+                    </span>
+                    <input
+                      type="password"
+                      name="password"
+                      placeholder="Enter password"
+                      value={formData.password}
+                      onChange={handleChange}
+                      className="pl-10 pr-10 py-3 w-full rounded-lg border border-[#D6C2C2] dark:border-[#3A2F2F] bg-white dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] focus:border-[#6B4F4F]"
+                      required
+                    />
+                  </div>
                 </div>
 
                 <div className="text-right">
@@ -137,7 +161,7 @@ function SignIn() {
 
                 <button
                   type="submit"
-                  className="w-full h-10 min-[900px]:h-11  rounded-lg  font-semibold text-white 
+                  className="mt-5 w-full h-10 lg:h-11  rounded-lg  font-semibold text-white 
                            bg-[#836565] hover:bg-[#6B4F4F] dark:bg-[#674646] dark:hover:bg-[#613939] 
                            shadow-md hover:shadow-lg transition duration-200 text-base min-[900px]:text-lg"
                 >
@@ -155,7 +179,6 @@ function SignIn() {
                 </Link>
               </p>
             </div>
-
           </div>
         </div>
       </div>

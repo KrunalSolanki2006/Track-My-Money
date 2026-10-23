@@ -3,22 +3,20 @@ import ExpenseData from "../Models/expense.js";
 
 export const getSavingsReport = async (req, res) => {
   try {
-    const userId = req.session.userId; 
-
-    
+    const userId = req.user._id;
 
     const budgets = await BudgetData.find({ userId });
     const expenses = await ExpenseData.find({ userId });
 
     const monthlyData = {};
 
-
     budgets.forEach((budget) => {
       const date = new Date(budget.date);
 
-      const key = `${date.getFullYear()}-${String(
-        date.getMonth() + 1
-      ).padStart(2, "0")}`;
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
+        2,
+        "0",
+      )}`;
 
       if (!monthlyData[key]) {
         monthlyData[key] = {
@@ -30,13 +28,13 @@ export const getSavingsReport = async (req, res) => {
       monthlyData[key].budget += budget.amount;
     });
 
-
     expenses.forEach((expense) => {
       const date = new Date(expense.date);
 
-      const key = `${date.getFullYear()}-${String(
-        date.getMonth() + 1
-      ).padStart(2, "0")}`;
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
+        2,
+        "0",
+      )}`;
 
       if (!monthlyData[key]) {
         monthlyData[key] = {
@@ -78,4 +76,3 @@ export const getSavingsReport = async (req, res) => {
     });
   }
 };
-

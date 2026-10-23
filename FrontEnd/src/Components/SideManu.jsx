@@ -87,9 +87,21 @@ function SideManu() {
             <Images photo={appIcon} />
           </div>
 
-          <p className="text-3xl  font-semibold text-[#6B4F4F] dark:text-[#836565]">
-            Track My Money
-          </p>
+          <p
+  className="
+    text-3xl font-semibold
+    bg-gradient-to-r
+    from-[#7A5A5A]
+    via-[#9A7B7B]
+    to-[#C8A5A5]
+    dark:from-[#E8DADA]
+    dark:via-[#C9A3A3]
+    dark:to-[#9A7B7B]
+    bg-clip-text text-transparent
+  "
+>
+  Track My Money
+</p>
         </div>
 
         <ul className="mt-10">

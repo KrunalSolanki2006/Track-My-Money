@@ -4,19 +4,13 @@ import { createExpense } from "../services/expenseService.js";
 
 export const addExpense = async (req, res) => {
   try {
-    if (!req.session.userId) {
+    if (!req.user._id) {
       return res.status(401).json({
         message: "Unauthorized",
       });
     }
 
-    const {
-      amount,
-      category,
-      subCategory,
-      date,
-      paymentMethod,
-    } = req.body;
+    const { amount, category, subCategory, date, paymentMethod } = req.body;
 
     const expense = await createExpense({
       amount,
@@ -24,11 +18,10 @@ export const addExpense = async (req, res) => {
       subCategory,
       date,
       paymentMethod,
-      userId: req.session.userId,
+      userId: req.user._id,
     });
 
     return res.status(201).json(expense);
-
   } catch (error) {
     console.error("Add Expense Error:", error);
 
@@ -40,20 +33,17 @@ export const addExpense = async (req, res) => {
 
 export const getExpenseData = async (req, res) => {
   try {
-
     const { startYear, startMonth } = req.params;
-     
-    
+
     const year = parseInt(startYear);
     const month = parseInt(startMonth) - 1;
 
     const startDate = new Date(year, month, 1);
     const endDate = new Date(year, month + 1, 1);
-   
 
     const data = await Expense.find({
-      userId: req.session.userId,
-       date: {
+      userId: req.user._id,
+      date: {
         $gte: startDate,
         $lt: endDate,
       },
@@ -68,12 +58,12 @@ export const getExpenseData = async (req, res) => {
 export const getCustomExpensedata = async (req, res) => {
   try {
     const { startDate, endDate } = req.params;
-  
+
     const start = new Date(startDate + "T00:00:00");
     const end = new Date(endDate + "T23:59:59");
 
     const data = await Expense.find({
-      userId: req.session.userId,
+      userId: req.user._id,
       date: {
         $gte: start,
         $lte: end,
@@ -87,12 +77,10 @@ export const getCustomExpensedata = async (req, res) => {
   }
 };
 
-
-
 export const postselctedMonthDataExpense = async (req, res) => {
   try {
     // ✅ Check login
-    if (!req.session.userId) {
+    if (!req.user._id) {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
@@ -108,7 +96,7 @@ export const postselctedMonthDataExpense = async (req, res) => {
 
     // ✅ MongoDB query (filter by year + selected months)
     const expenses = await Expense.find({
-      userId: req.session.userId,
+      userId: req.user._id,
       $expr: {
         $and: [
           { $eq: [{ $year: "$date" }, Number(Year)] },
@@ -120,7 +108,7 @@ export const postselctedMonthDataExpense = async (req, res) => {
     // ✅ Optional: total expense
     const totalExpense = expenses.reduce(
       (sum, item) => sum + Number(item.amount || 0),
-      0
+      0,
     );
 
     // ✅ Final response
@@ -128,7 +116,6 @@ export const postselctedMonthDataExpense = async (req, res) => {
       totalExpense,
       expenses,
     });
-
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Error fetching expenses" });
@@ -145,15 +132,15 @@ export const getExpenseYearData = async (req, res) => {
     const data = await Expense.aggregate([
       {
         $match: {
-          userId: new mongoose.Types.ObjectId(req.session.userId), // 🔥 FIX
+          userId: new mongoose.Types.ObjectId(req.user._id), // 🔥 FIX
           date: { $gte: startDate, $lt: endDate },
         },
       },
       {
         $group: {
           _id: { $month: "$date" },
-          items: { $push: "$$ROOT" },        
-          totalExpense: { $sum: "$amount" },   
+          items: { $push: "$$ROOT" },
+          totalExpense: { $sum: "$amount" },
         },
       },
       {
@@ -162,13 +149,22 @@ export const getExpenseYearData = async (req, res) => {
     ]);
 
     const shortMonthNames = [
-      "Jan","Feb","Mar","Apr","May","Jun",
-      "Jul","Aug","Sep","Oct","Nov","Dec"
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
     ];
 
-
     const fullYearData = shortMonthNames.map((month, index) => {
-      const found = data.find(d => d._id === index + 1);
+      const found = data.find((d) => d._id === index + 1);
 
       return {
         month,
@@ -178,19 +174,18 @@ export const getExpenseYearData = async (req, res) => {
     });
 
     res.status(200).json(fullYearData);
-
   } catch (error) {
     console.error("Error:", error);
     res.status(500).json({ message: "Error fetching data" });
   }
 };
- 
+
 export const updateExpense = async (req, res) => {
   try {
     const { id } = req.params;
 
     const updatedExpense = await Expense.findOneAndUpdate(
-      { _id: id, userId: req.session.userId },
+      { _id: id, userId: req.user._id },
       req.body,
       { new: true, runValidators: true },
     );
@@ -211,7 +206,7 @@ export const deleteExpense = async (req, res) => {
 
     const deleted = await Expense.findOneAndDelete({
       _id: id,
-      userId: req.session.userId,
+      userId: req.user._id,
     });
 
     if (!deleted) {

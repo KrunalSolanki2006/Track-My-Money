@@ -10,7 +10,6 @@ import {
 } from "../../Services/MyProfileService/ProfileService";
 import { CommonContext } from "../../Context/CommonContext";
 import { Menu } from "lucide-react";
-import Loader from "../Loader";
 import { formatValue } from "../../Utils/CommonFunction";
 import CountUp from "react-countup";
 
@@ -22,7 +21,7 @@ function MyProfilePage() {
   const [showForm, setShowForm] = useState(false);
   const [profileImage, setProfileImage] = useState("");
 
-   const { isCompactView, setIsCompactView } = useContext(CommonContext);
+   const { isCompactView } = useContext(CommonContext);
 
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];

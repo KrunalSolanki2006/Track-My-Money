@@ -5,15 +5,16 @@ import {
   deleteProfileImage
 } from "../Controller/ProfileController.js";
 import upload from "../Middleware/upload.js";
-import {isAuthenticated} from "../Middleware/authMiddleware.js";
 
+
+import { protect } from "../Middleware/authMiddleware.js";
 
 const ProfileRoutes = express.Router();
 
 
-ProfileRoutes.get("/MyProfile", getProfileData);
-ProfileRoutes.post("/upload-profile",isAuthenticated,upload.single("profileImage"),uploadProfileImage);
-ProfileRoutes.delete( "/delete-profile-image" ,isAuthenticated,deleteProfileImage);
+ProfileRoutes.get("/MyProfile",protect, getProfileData);
+ProfileRoutes.post("/upload-profile",protect,upload.single("profileImage"),uploadProfileImage);
+ProfileRoutes.delete( "/delete-profile-image",protect,deleteProfileImage);
 
 
 export default ProfileRoutes;

@@ -9,6 +9,8 @@ import Loader from "../Loader";
 import Images from "../../Image";
 import appIcon from "../../Images/appicon.png";
 import { IoMdArrowBack } from "react-icons/io";
+import TextType from "./TextType";
+import { FiMail, FiUser, FiLock, FiEye } from "react-icons/fi";
 
 function ForgetPassword() {
   const [errors, setErrors] = useState([]);
@@ -74,8 +76,8 @@ function ForgetPassword() {
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#EFEFEF] dark:bg-[#0B0B0C] overflow-x-clip">
-      {step == 1 && (
-        <div className="p-4 sm:p-6">
+      
+        <div className="p-4 mb-5 md:mb-0 lg:mb-0">
           <button
             onClick={() => navigate("/")}
             className="group flex items-center gap-3 rounded-2xl px-3 py-2 transition-all duration-300 "
@@ -92,17 +94,30 @@ function ForgetPassword() {
             </p>
           </button>
         </div>
-      )}
+      
 
       <div className="flex-1 flex flex-col justify-start sm:justify-center items-center px-4 pb-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-15 h-15">
+          <div className="w-15 h-15 md:w-18 md:h-18 lg:w-20 lg:h-20">
             <Images photo={appIcon} alt="App Icon" />
           </div>
-          <p className="text-2xl min-[900px]:text-4xl  font-semibold text-[#6B4F4F] dark:text-[#836565]">
-            Track My Money
-          </p>
-          
+          <TextType
+            className="
+    text-2xl md:text-4xl lg:text-5xl font-semibold
+    bg-gradient-to-r
+    from-[#7A5A5A]
+    via-[#9A7B7B]
+    to-[#C8A5A5]
+    dark:from-[#E8DADA]
+    dark:via-[#C9A3A3]
+    dark:to-[#9A7B7B]
+    bg-clip-text text-transparent
+  "
+            texts={["Track My Money"]}
+            speed={90}
+            pauseDuration={1500}
+            cursorCharacter="|"
+          />
         </div>
         <div className="w-full max-w-md    bg-white dark:bg-[#1F1F1F] rounded-2xl dark:border-[#674646] border-[#836565] border p-5 sm:p-10 ">
           <h2 className="text-center text-2xl font-bold tracking-tight sm:text-2xl font-bold text-gray-700 dark:text-[#FAFAFA]">
@@ -149,20 +164,28 @@ function ForgetPassword() {
           ) : (
             <div className="transition-all duration-300 ease-in-out ">
               {step === 1 && (
-                <div className="flex flex-col gap-2 py-4">
-                  <label className=" font-semibold text-gray-700 dark:text-[#FAFAFA] ">
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="email"
+                    className="block text-sm font-semibold text-[#111827]  dark:text-[#FAFAFA] "
+                  >
                     Email
                   </label>
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="Enter your email address"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className="border  rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] text-gray-700 dark:text-[#FAFAFA] w-full px-3 py-2.5 text-base   bg-white dark:bg-[#171717] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] dark:focus:ring-[#A78686] 
-              focus:border-[#6B4F4F] dark:focus:border-[#A78686] hover:border-[#6B4F4F] transition duration-200"
-                    required
-                  />
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]">
+                      <FiMail />
+                    </span>
+                    <input
+                      type="email"
+                      name="email"
+                      id="email"
+                      placeholder="you@example.com"
+                      value={formData.email}
+                      onChange={handleChange}
+                      className="pl-10 pr-3 py-3 w-full rounded-lg border border-[#D6C2C2] dark:border-[#3A2F2F] bg-white dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] focus:border-[#6B4F4F]"
+                      required
+                    />
+                  </div>
                 </div>
               )}
               {step === 2 && (
@@ -192,51 +215,58 @@ function ForgetPassword() {
               )}
               {step === 3 && (
                 <>
-                  <div className="py-4 space-y-4">
-                    <div>
-                      <label className="font-semibold text-gray-700 dark:text-[#FAFAFA] mb-1">
-                        New Password
-                      </label>
+                  <div className="py-4">
+                    <label className="block text-sm font-semibold text-[#111827]  dark:text-[#FAFAFA]  mb-2">
+                      New Password
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]">
+                        <FiLock />
+                      </span>
+                      <input
+                        type="password"
+                        name="password"
+                        placeholder="Create a strong password"
+                        value={formData.password}
+                        onChange={handleChange}
+                        className="pl-10 pr-10 py-3 w-full rounded-lg border border-[#D6C2C2] dark:border-[#3A2F2F] bg-white dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] focus:border-[#6B4F4F]"
+                        required
+                      />
                     </div>
-                    <input
-                      type="password"
-                      name="password"
-                      placeholder="Create a strong password"
-                      value={formData.password}
-                      onChange={handleChange}
-                      className="bordermb-4 rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] text-gray-700 dark:text-[#FAFAFA] w-full px-3 py-2.5 text-base   bg-white dark:bg-[#171717] focus:outline-none focus:ring-2  focus:ring-[#C9A3A3] dark:focus:ring-[#A78686] focus:border-[#6B4F4F] dark:focus:border-[#A78686] hover:border-[#6B4F4F] transition duration-200"
-                      required
-                    />
                     <p className="text-xs text-gray-500 mb-3">
                       Must be at least 8 characters
                     </p>
                   </div>
 
                   <div>
-                    <label className="font-semibold text-gray-700 dark:text-[#FAFAFA]">
+                    <label className="block text-sm font-semibold text-[#111827]  dark:text-[#FAFAFA]  mb-2">
                       Confirm Password
                     </label>
-
-                    <input
-                      type="password"
-                      name="confirmPassword"
-                      placeholder="Re-enter your password"
-                      value={formData.confirmPassword}
-                      onChange={handleChange}
-                      className="bordermb-4  rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] text-gray-700 dark:text-[#FAFAFA] w-full px-3 py-2.5 text-base  bg-white dark:bg-[#171717] focus:outline-none focus:ring-2  focus:ring-[#C9A3A3] dark:focus:ring-[#A78686]  focus:border-[#6B4F4F] dark:focus:border-[#A78686] hover:border-[#6B4F4F] transition duration-200"
-                      required
-                    />
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]">
+                        <FiLock />
+                      </span>
+                      <input
+                        type="password"
+                        name="confirmPassword"
+                        placeholder="Re-enter your password"
+                        value={formData.confirmPassword}
+                        onChange={handleChange}
+                        className="pl-10 pr-10 py-3 w-full rounded-lg border border-[#D6C2C2] dark:border-[#3A2F2F] bg-white dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA] focus:outline-none focus:ring-2 focus:ring-[#C9A3A3] focus:border-[#6B4F4F]"
+                        required
+                      />
+                    </div>
                   </div>
                 </>
               )}
 
-              <div className="flex flex-col sm:flex-row gap-3 ">
+              <div className="flex flex-row gap-3 items-center justify-center">
                 {step > 1 ? (
                   <button
                     type="submit"
-                    className="w-full h-10 min-[900px]:h-11  rounded-lg  font-semibold text-white 
+                    className="w-50 h-10 min-[900px]:h-11  rounded-lg  font-semibold text-white 
                            bg-[#836565] hover:bg-[#6B4F4F] dark:bg-[#674646] dark:hover:bg-[#613939] 
-                           shadow-md hover:shadow-lg transition duration-200 text-base min-[900px]:text-lg"
+                           shadow-md hover:shadow-lg transition duration-200 text-base min-[900px]:text-lg mt-4"
                     onClick={handleBack}
                   >
                     back
@@ -247,9 +277,9 @@ function ForgetPassword() {
 
                 <button
                   type="submit"
-                  className="w-full h-10 min-[900px]:h-11  rounded-lg  font-semibold text-white 
+                  className="w-50  h-10 min-[900px]:h-11  rounded-lg  font-semibold text-white 
                            bg-[#836565] hover:bg-[#6B4F4F] dark:bg-[#674646] dark:hover:bg-[#613939] 
-                           shadow-md hover:shadow-lg transition duration-200 text-base min-[900px]:text-lg"
+                           shadow-md hover:shadow-lg transition duration-200 text-base min-[900px]:text-lg mt-4"
                   onClick={handleNext}
                 >
                   {step === 3 ? "Rest Password" : "Next"}

@@ -1,15 +1,10 @@
 import Account from "../Models/account.js";
 import bcrypt from "bcryptjs";
 import { check, validationResult } from "express-validator";
-import sendEmail from "../utils/sendEmail.js";
-import sendWelcomeMail from "../Utils/WelcomMail.js";
-import sendOtpMail from "../Utils/AuthOTP.js";
 import sendResetPasswordMail from "../Utils/ForgetPassOTP.js";
-
-
+import { generateToken } from "../Utils/generateToken.js";
 
 export const signUp = [
-
   check("name")
     .trim()
     .isLength({ min: 2 })
@@ -19,12 +14,12 @@ export const signUp = [
 
   check("email")
     .isEmail()
-    .withMessage("Please enter valid email")
+    .withMessage("Please enter a valid email")
     .normalizeEmail(),
 
   check("password")
     .isLength({ min: 8 })
-    .withMessage("Password must be 8 characters")
+    .withMessage("Password must be at least 8 characters")
     .matches(/[A-Z]/)
     .withMessage("Must contain uppercase")
     .matches(/[a-z]/)
@@ -34,23 +29,11 @@ export const signUp = [
     .matches(/[!@#$%^&*]/)
     .withMessage("Must contain special character"),
 
-  check("confirmpassword").custom((value, { req }) => {
-
-    if (value !== req.body.password) {
-      throw new Error("Passwords do not match");
-    }
-
-    return true;
-  }),
-
   async (req, res) => {
-
     try {
-
       const errors = validationResult(req);
 
       if (!errors.isEmpty()) {
-
         return res.status(400).json({
           success: false,
           errors: errors.array(),
@@ -59,100 +42,36 @@ export const signUp = [
 
       const { name, email, password } = req.body;
 
-      // Check Existing User
+      // Check existing user
       const existingUser = await Account.findOne({ email });
 
-      // Hash Password
-      const hashedPassword = await bcrypt.hash(password, 12);
-
-      // Generate OTP
-      const otp = String(
-        Math.floor(100000 + Math.random() * 900000)
-      );
-
-      // VERIFIED USER EXISTS
-      if (existingUser && existingUser.isVerified) {
-
+      if (existingUser) {
         return res.status(409).json({
           success: false,
           message: "Email already registered",
         });
       }
 
-      // UNVERIFIED USER EXISTS
-      if (existingUser && !existingUser.isVerified) {
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 12);
 
-        existingUser.name = name;
-
-        existingUser.password = hashedPassword;
-
-        existingUser.otp = otp;
-
-        existingUser.otpExpire =
-          Date.now() + 5 * 60 * 1000;
-
-        try {
-
-          await sendOtpMail(email, otp);
-
-        } catch (error) {
-
-          console.log(error);
-
-          return res.status(400).json({
-            success: false,
-            message: "Invalid Email Address",
-          });
-        }
-
-        await existingUser.save();
-
-        return res.status(200).json({
-          success: true,
-          message: "OTP resent successfully",
-        });
-      }
-
-      // SEND OTP MAIL
-      try {
-
-        await sendOtpMail(email, otp);
-
-      } catch (error) {
-
-        console.log(error);
-
-        return res.status(400).json({
-          success: false,
-          message: "Invalid Email Address",
-        });
-      }
-
-      // CREATE NEW USER
-      const user = new Account({
-
+      // Create user
+      const user = await Account.create({
         name,
         email,
-
         password: hashedPassword,
-
-        otp,
-
-        otpExpire:
-          Date.now() + 5 * 60 * 1000,
-
-        isVerified: false,
       });
-
-      await user.save();
 
       return res.status(201).json({
         success: true,
-        message: "OTP sent successfully",
+        message: "Account created successfully",
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+        },
       });
-
     } catch (error) {
-
       console.log(error);
 
       return res.status(500).json({
@@ -163,191 +82,77 @@ export const signUp = [
   },
 ];
 
-
-
-export const SignUpVerifyOTP = async (req, res) => {
-
+export const signIn = async (req, res) => {
   try {
+    const { email, password } = req.body;
 
-    const { email, otp } = req.body;
+    // Validate fields
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and password are required",
+      });
+    }
 
-    const user = await Account.findOne({ email });
+    // Find user
+    const user = await Account.findOne({
+      email: email.toLowerCase(),
+    });
 
     if (!user) {
-
-      return res.status(404).json({
+      return res.status(401).json({
         success: false,
-        message: "User not found",
+        message: "Invalid email or password",
       });
     }
 
-    // OTP CHECK
-    if (String(user.otp) !== String(otp)) {
+    // Compare password
+    const isPasswordCorrect = await bcrypt.compare(password, user.password);
 
-      return res.status(400).json({
+    if (!isPasswordCorrect) {
+      return res.status(401).json({
         success: false,
-        message: "Invalid OTP",
+        message: "Invalid email or password",
       });
     }
 
-    // OTP EXPIRY CHECK
-    if (user.otpExpire < Date.now()) {
+    // Generate JWT
+    const token = generateToken(user);
 
-      return res.status(400).json({
-        success: false,
-        message: "OTP Expired",
-      });
-    }
+    // Store JWT in HttpOnly Cookie
+    res.cookie("token", token, {
+      httpOnly: true,
 
-    user.isVerified = true;
+      // Local development
+      secure: process.env.NODE_ENV === "production",
 
-    user.otp = null;
+      // localhost frontend + localhost backend
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
 
-    user.otpExpire = null;
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
 
-    await user.save();
+    return res.status(200).json({
+      success: true,
+      message: "Login successful",
 
-await sendWelcomeMail(
-  user.email,
-  user.name
-);
-
-return res.status(200).json({
-  success: true,
-  message: "Email verified successfully",
-});
-
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        profileImage: user.profileImage,
+      },
+    });
   } catch (error) {
-
-    console.log(error);
+    console.error("Signin Error:", error);
 
     return res.status(500).json({
       success: false,
-      message: "Server Error",
+      message: "Something went wrong during login",
     });
   }
 };
 
-export const signIn = [
-  check("email").isEmail().withMessage("Valid email required"),
-  check("password").notEmpty().withMessage("Password required"),
-
-  async (req, res) => {
-    try {
-      const errors = validationResult(req);
-      if (!errors.isEmpty()) {
-        return res.status(400).json({
-          success: false,
-          errors: errors.array(),
-        });
-      }
-
-      const { email, password } = req.body;
-
-      const user = await Account.findOne({ email });
-      if (!user) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid email or password",
-        });
-      }
-
-      const isMatch = await bcrypt.compare(password, user.password);
-      if (!isMatch) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid email or password",
-        });
-      }
-
-      req.session.userId = user._id;
-
-      res.json({
-        success: true,
-        message: "Login successful",
-      });
-    } catch (err) {
-      console.error("SIGNIN ERROR:", err);
-      res.status(500).json({
-        success: false,
-        message: "Server error",
-      });
-    }
-  },
-];
-
-export const logout = (req, res) => {
-  req.session.destroy((err) => {
-    if (err) {
-      return res.status(500).json({
-        success: false,
-        message: "Logout failed",
-      });
-    }
-
-    res.clearCookie("connect.sid");
-
-    res.json({
-      success: true,
-      message: "Logged out successfully",
-    });
-  });
-};
-
-export const authStatus = (req, res) => {
-  try {
-     
-    if (!req.session || !req.session.userId){
-      return res.json({ isLoggedIn: false });
-    }
-
-    return res.json({
-      isLoggedIn: true,
-      userId: req.session.userId,
-    });
-  } catch (error) {
-    console.error("AuthStatus Error:", error);
-    return res.status(500).json({ message: "Server error" });
-  }
-};
-
-
-export const sendOTP = async (req,res) => {
-
-  try{
-
-    const { email } = req.body;
-
-    if(!email)
-    {
-      return res.status(400).json({message: "Email required"});
-    }
-
-    const existingUser = await Account.findOne({ email });
-      if (!existingUser) {
-        return res.status(404).json({
-          success: false,
-          message: "User not found",
-        });
-      }
-
-      const otp = Math.floor(100000 + Math.random() * 900000).toString();
-
-      existingUser.resetOtp = otp;
-      existingUser.resetOtpExpiry = Date.now() + 10 * 60 * 1000;
-      await existingUser.save();
-
-     await sendResetPasswordMail(email, otp);
-
-    return res.json({ message: "OTP sent" });
-
-  }catch (error){
-    console.error(error);
-    return res.status(500).json({ message: "Server error" });
-
-  }
-
-}
 
 
 export const verifyOTP = async (req,res) => {
@@ -383,6 +188,72 @@ export const verifyOTP = async (req,res) => {
 
 }
 
+export const logout = (req, res) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+
+    secure: process.env.NODE_ENV === "production",
+
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "Logged out successfully",
+  });
+};
+
+export const authStatus = (req, res) => {
+  try {
+    return res.status(200).json({
+      isLoggedIn: true,
+      user: {
+        id: req.user._id,
+        name: req.user.name,
+        email: req.user.email,
+        profileImage: req.user.profileImage,
+      },
+    });
+  } catch (error) {
+    console.error("AuthStatus Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+export const sendOTP = async (req, res) => {
+  try {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ message: "Email required" });
+    }
+
+    const existingUser = await Account.findOne({ email });
+    if (!existingUser) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    existingUser.resetOtp = otp;
+    existingUser.resetOtpExpiry = Date.now() + 10 * 60 * 1000;
+    await existingUser.save();
+
+    await sendResetPasswordMail(email, otp);
+
+    return res.json({ message: "OTP sent" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
 
 export const resetPassword = [
   check("password")
@@ -421,7 +292,6 @@ export const resetPassword = [
         });
       }
 
-  
       const user = await Account.findOne({ email });
       if (!user) {
         return res.status(404).json({
@@ -435,7 +305,6 @@ export const resetPassword = [
         });
       }
 
-  
       if (!user.resetOtpExpiry || user.resetOtpExpiry < Date.now()) {
         return res.status(400).json({
           errors: [{ msg: "OTP expired" }],
@@ -449,12 +318,10 @@ export const resetPassword = [
       user.resetOtpExpiry = undefined;
       await user.save();
 
-
       return res.json({
         success: true,
         message: "Password reset successful",
       });
-
     } catch (error) {
       console.error("Reset Password Error:", error);
       return res.status(500).json({

@@ -4,14 +4,13 @@ import path from "path";
 
 export const getProfileData = async (req, res) => {
   try {
-
-     if (!req.session.userId) {
+    if (!req.user._id) {
       return res.status(401).json({
         message: "Unauthorized",
       });
     }
 
-    const id = req.session.userId;
+    const id = req.user._id;
 
     const data = await Account.findById(id);
 
@@ -27,11 +26,9 @@ export const getProfileData = async (req, res) => {
   }
 };
 
-
 export const uploadProfileImage = async (req, res) => {
   try {
-
-    const userId = req.session.userId;
+    const userId = req.user._id;
 
     if (!req.file) {
       return res.status(400).json({
@@ -46,16 +43,14 @@ export const uploadProfileImage = async (req, res) => {
       {
         profileImage: imageUrl,
       },
-      { new: true }
+      { new: true },
     );
 
     res.status(200).json({
       message: "Image uploaded successfully",
       profileImage: updatedUser.profileImage,
     });
-
   } catch (error) {
-
     console.log(error);
 
     res.status(500).json({
@@ -64,11 +59,9 @@ export const uploadProfileImage = async (req, res) => {
   }
 };
 
-
 export const deleteProfileImage = async (req, res) => {
   try {
-
-    const userId = req.session.userId;
+    const userId = req.user._id;
 
     const user = await Account.findById(userId);
 
@@ -80,7 +73,6 @@ export const deleteProfileImage = async (req, res) => {
 
     // Delete image file from uploads folder
     if (user.profileImage) {
-
       const imageName = user.profileImage.split("/uploads/")[1];
 
       const imagePath = path.join("uploads", imageName);
@@ -98,9 +90,7 @@ export const deleteProfileImage = async (req, res) => {
     res.status(200).json({
       message: "Profile image deleted successfully",
     });
-
   } catch (error) {
-
     console.log(error);
 
     res.status(500).json({

@@ -26,6 +26,8 @@ function Budgets() {
     CurrentMonth,
   } = useContext(CommonContext);
 
+
+
   const amount = budgetData?.totalBudget ?? 0;
 
   useEffect(() => {
@@ -107,7 +109,7 @@ function Budgets() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2  landscape:grid-cols-2 min-[900px]:grid-cols-2 gap-4 mt-5 w-full">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2   gap-4 mt-5 w-full">
             <div
               className=" border  min-[900px]:h-32  rounded-xl p-4 bg-[#FFFFFF]  dark:bg-[#151515]  dark:border-[#262626] w-full
           border-[#b1b1b1]  transition-all duration-200 hover:-translate-y-1 dark:hover:border-[#333333] shadow-[0_2px_10px_rgba(15,23,42,0.04)]"
@@ -171,14 +173,14 @@ function Budgets() {
           </div>
         </div>
 
-        <div className="border border-[#b1b1b1] dark:border-[#262626] rounded-xl mx-3 mt-5 p-4 mb-5 dark:bg-[#1A1A1A]  transition-all duration-200 hover:-translate-y-1 dark:hover:border-[#333333] shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+        <div className="border border-[#b1b1b1] dark:border-[#262626] rounded-xl mx-3 mt-5  mb-5 dark:bg-[#1A1A1A]  transition-all duration-200 hover:-translate-y-1 dark:hover:border-[#333333] shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-2">
           {isLoggedIn && totalExpense ? (
             <>
-              <h2 className="text-xl font-semibold tracking-tight mb-4 dark:text-[#F5F5F5] text-[#111827] text-center">
+              <h2 className="text-xl font-semibold tracking-tight mb-4 dark:text-[#F5F5F5] text-[#111827] text-center p-4">
                 Spending Categories
               </h2>
 
-              <div className="max-h-120 overflow-y-auto pr-5">
+              <div className="max-h-120 overflow-y-auto pr-2">
                 <HorizontalCharts type="year" />
               </div>
             </>

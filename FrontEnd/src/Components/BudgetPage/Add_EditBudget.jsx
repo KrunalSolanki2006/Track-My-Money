@@ -11,7 +11,8 @@ import FormAnimation from "../FormAnimation";
 
 function Add_EditBudget() {
   const { budgetData, setBudgetData } = useContext(BudgetContext);
-  const { monthData } = useContext(CommonContext);
+  const {  MonthDataValue, CalenderMonthValue, CalenderYearValue} = useContext(CommonContext);
+
 
   const [showForm, setShowForm] = useState(false);
   const [inputAmount, setInputAmount] = useState("");
@@ -19,12 +20,21 @@ function Add_EditBudget() {
 
   const currentDate = new Date();
 
-  const [month, setMonth] = useState(currentDate.getMonth() + 1);
-  const [year, setYear] = useState(currentDate.getFullYear());
+
+  const [month, setMonth] = useState(CalenderMonthValue);
+  const [year, setYear] = useState(CalenderYearValue);
+
+  
+  function monthYearToISO(monthYear) {
+  const [monthName, year] = monthYear.split(" ");
+  const monthIndex = new Date(`${monthName} 1, ${year}`).getMonth();
+  const date = new Date(Date.UTC(year, monthIndex, 1));
+  return date.toISOString();
+}
 
   const years = Array.from({ length: 2100 - 1900 + 1 }, (_, i) => 1900 + i);
 
-  const BudgetObj = budgetData?.budgets ?? [];
+  const budgetObj = budgetData?.budgets ?? [];
 
   const Amount = budgetData?.totalBudget ?? 0;
 
@@ -44,64 +54,70 @@ function Add_EditBudget() {
 
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    const amount = Number(inputAmount);
-    if (!amount) return;
+  const amount = Number(inputAmount);
 
-    if (amount <= 0) {
-      setError("Budget Must be greater than 0");
-      return;
-    }
+  if (!amount || amount <= 0) {
+    setError("Budget must be greater than 0");
+    return;
+  }
 
-    const date = new Date(Date.UTC(year, month - 1, 1));
-    console.log(date);
+  const date = new Date(Date.UTC(year, month - 1, 1));
 
-    let saved;
 
-    if (BudgetObj.length > 0) {
-      saved = await updateBudget(BudgetObj[0]._id, amount, date);
-    } else {
-      saved = await addBudget(amount, date);
-    }
 
-    setBudgetData((prev) => {
-      let updatedBudgets;
+  let saved;
 
-      if (BudgetObj.length > 0) {
-        const selected = BudgetObj[0];
+  if (budgetObj.length > 0) {
+    saved = await updateBudget(
+      budgetObj[0].id,
+      amount,
+      date
+    );
+  } else {
+    saved = await addBudget(amount, date);
+  }
 
-        updatedBudgets = (prev.budgets || []).map((b) =>
-          String(b._id) === String(selected._id) ? saved : b,
-        );
-      } else {
-        updatedBudgets = [...(prev.budgets || []), saved];
-      }
+  const formatDate = date.toISOString();
 
-      const totalBudget = updatedBudgets.reduce(
-        (sum, b) => sum + Number(b.amount || 0),
-        0,
-      );
 
-      return {
-        ...prev,
-        budgets: updatedBudgets,
-        totalBudget,
-      };
-    });
+  if (budgetObj.length === 0) {
+  setBudgetData({
+    totalBudget: saved.amount,
+    budgets: [saved]
+  });
+}
 
-    closeForm();
-  };
 
+  else if (formatDate === monthYearToISO (MonthDataValue)) {
+    
+  setBudgetData(prev => ({
+    ...prev,
+    totalBudget: prev.totalBudget - budgetObj[0].amount + saved.amount,
+    budgets: prev.budgets.map((b, idx) =>
+      idx === 0 ? { ...b, amount : saved.amount  } : b
+    )
+  } 
+
+
+));
+  
+}
+
+
+closeForm();
+}
+  
   
 
-  return (
+return (
     <>
       <button
         onClick={openForm}
         className="inline-flex items-center justify-center rounded-2xl border border-[#b1b1b1] dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#1A1A1A] text-[#111827] dark:text-[#FAFAFA] px-3 py-1.5 md:px-2 md:py-1 sm:px-4 sm:py-2 text-sm  sm:text-lg font-medium shadow-sm transition-all duration-200 hover:bg-[#F8F4F4] dark:hover:bg-[#2B2121] hover:border-[#836565] hover:-translate-y-[2px] active:scale-[0.98]"
       >
-        {BudgetObj.length > 0 ? "Edit Budget" : "Add Budget"}
+        {budgetObj.length > 0 ? "Edit Budget" : "Add Budget"}
       </button>
 
       {showForm && (
@@ -130,7 +146,7 @@ function Add_EditBudget() {
             )}
 
             <p className="mb-4 font-semibold text-center mt-3 dark:text-[#C6C6C6] text-base min-[900px]:text-lg">
-              {BudgetObj.length > 0
+              {budgetObj.length > 0
                 ? "Edit Your Monthly Budget"
                 : "Add Your Monthly Budget"}
             </p>
@@ -205,7 +221,7 @@ function Add_EditBudget() {
                 className="flex-1 h-11 mt-2 rounded-lg text-base min-[900px]:text-lg font-semibold text-white bg-[#836565] hover:bg-[#6B4F4F] dark:bg-[#674646] 
                          dark:hover:bg-[#613939] shadow-md hover:shadow-lg transition duration-200"
               >
-                {BudgetObj ? "Edit Budget" : "Add Budget"}
+                {budgetObj.length > 0 ? "Edit Budget" : "Add Budget"}
               </button>
             </div>
           </form>
@@ -213,7 +229,5 @@ function Add_EditBudget() {
         </>
       )}
     </>
-  );
-}
-
+  )}
 export default Add_EditBudget;

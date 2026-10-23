@@ -2,6 +2,10 @@ import { useEffect, useState, useContext } from "react";
 import { ExpenseContext } from "../Context/ExpenseContext";
 import { BudgetContext } from "../Context/BudgetContext";
 import { generateChartData } from "./ChartsData";
+import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { formatValue } from "../Utils/CommonFunction";
+import CountUp from "react-countup";
+import { CommonContext } from "../Context/CommonContext";
 
 export default function HorizontalCharts({
   limit,
@@ -10,9 +14,11 @@ export default function HorizontalCharts({
 }) {
   const [animated, setAnimated] = useState(false);
 
-  const { expenseData, YearExpenseData, loadingExpense } =
+  const { expenseData, YearExpenseData, loadingExpense, insights } =
     useContext(ExpenseContext);
   const { budgetData, loadingBudget } = useContext(BudgetContext);
+  const { isCompactView } = useContext(CommonContext);
+
 
   let data;
 
@@ -31,7 +37,7 @@ export default function HorizontalCharts({
   if (limit) data = data.slice(0, limit);
 
   useEffect(() => {
-     requestAnimationFrame(() => setAnimated(true));
+    requestAnimationFrame(() => setAnimated(true));
   }, []);
 
   const isLoading = loadingExpense || loadingBudget;
@@ -68,77 +74,156 @@ export default function HorizontalCharts({
           ))}
         </>
       ) : limit == 3 ? (
-        <div className="rounded-2xl">
-          <table className="w-full text-sm bg-transparent">
-            <thead className="border-b border-[#b1b1b1] shadow-sm dark:border-[#262626]">
-              <tr>
-                <th className="px-2 py-1 lg:px-4 lg:py-2 landscape:px-1 landscape:py-1 text-left text-sm text-[#111827] dark:text-[#F0F0F0]">
-                  Name
-                </th>
+        <div className="flex flex-col gap-3">
+              {data.map((item, index) => {
+                const categoryInsight = insights?.categoryInsights?.find(
+              (i) => i.category === item.name,
+            );
+            const amountText = categoryInsight?.available
+              ? `₹${Number(categoryInsight.difference).toLocaleString("en-IN")}`
+              : null;
 
-                <th className="px-2 py-1 lg:px-4 lg:py-2  landscape:px-1 landscape:py-1 text-left text-sm  text-[#111827] dark:text-[#F0F0F0]">
-                  Value
-                </th>
+            return (
+              <div key={index} className="">
+                <div className="flex justify-between text-lg font-semibold mb-1  text-[#0F0F0F] dark:text-[#F0F0F0]">
+                  <div>
+                    <span>{item.name}</span>
+                   
+                  </div>
+                  <span>
+                     ₹{" "}
+                    <CountUp
+                      end={item.value}
+                      formattingFn={(value) =>
+                        isCompactView
+                          ? formatValue(value)
+                          : value.toLocaleString("en-IN")
+                      }
+                      duration={0.5}
+                    /></span>
+                </div>
 
-                <th className="px-2 py-1 lg:px-4 lg:py-2  landscape:px-1 landscape:py-1 text-left text-sm  text-[#111827] dark:text-[#F0F0F0]">
-                  % of Budget
-                </th>
-              </tr>
-            </thead>
+                <div className="w-full h-2 rounded-full bg-[#EAEAEA] dark:bg-[#0F0F0F] overflow-hidden">
+                  <div
+                    className="h-2 rounded-full transition-all duration-800"
+                    style={{
+                      width: animated ? `${item.percentage}%` : "0%",
+                      backgroundColor: item.color,
+                    }}
+                  />
+                </div>
 
-            <tbody>
-              {data.map((item, index) => (
-                <tr
-                  key={index}
-                  className="border-b border-[#b1b1b1] shadow-sm dark:border-[#262626] hover:bg-[#83656510] dark:hover:bg-[#83656515] transition-colors duration-300"
-                >
-                  <td className="px-2 py-1 lg:px-4 lg:py-2  text-sm font-semibold text-[#111827] dark:text-[#F5F5F5]">
-                    {item.name}
-                  </td>
-
-                  <td className="px-2 py-1 lg:px-4 lg:py-2  text-sm font-bold text-[#111827] dark:text-[#F5F5F5]">
-                    ₹{item.value}
-                  </td>
-
-                  <td className="px-2 py-1 lg:px-4 lg:py-2  text-sm font-semibold text-[#111827]">
-                    <div
-                      className="text-center rounded-l-full rounded-r-full "
-                      style={{
-                        backgroundColor: item.color,
-                      }}
-                    >
-                      {item.percentage}%
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                <div className="mt-1 flex items-center justify-between text-sm font-semibold text-[#0F0F0F] dark:text-[#A1A1AA]">
+                  <span>{item.percentage}% of total budget</span>
+                </div>
+              </div>
+            );
+          })}
+            
         </div>
       ) : (
         <>
-          {data.map((item, index) => (
-            <div key={index} className="mb-4">
-              <div className="flex justify-between text-lg font-semibold mb-1 text-[#0F0F0F] dark:text-[#F0F0F0]  ">
-                <span>{item.name}</span>
-                <span>₹{item.value}</span>
-              </div>
+          {data.map((item, index) => {
+            const categoryInsight = insights?.categoryInsights?.find(
+              (i) => i.category === item.name,
+            );
+            const amountText = categoryInsight?.available
+              ? `₹${Number(categoryInsight.difference).toLocaleString("en-IN")}`
+              : null;
 
-              <div className="w-full h-3 rounded-full bg-[#EAEAEA] dark:bg-[#0F0F0F] overflow-hidden">
-                <div
-                  className="h-3 rounded-full transition-all duration-800 "
-                  style={{
-                    width: animated ? `${item.percentage}%` : "0%",
-                    backgroundColor: item.color,
-                  }}
-                />
-              </div>
+            return (
+              <div key={index} className="mb-4">
+                <div className="flex justify-between text-lg font-semibold mb-1 text-[#0F0F0F] dark:text-[#F0F0F0]">
+                    <div >
+                    <span>{item.name}</span>
+                    
+                     {categoryInsight?.available && (
+                      <div
+                        className={`hidden sm:inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium w-fit ${categoryInsight.trend === "increase" ? "text-red-400" : "text-green-400"}`}
+                      >
+                        {" "}
+                        {/* Arrow */}{" "}
+                        {categoryInsight.trend === "increase" ? (
+                          <TrendingUp className="h-3 w-3 text-red-400" />
+                        ) : (
+                          <TrendingDown className="h-3 w-3 text-green-400" />
+                        )}{" "}
+                        {/* Amount */}{" "}
+                        <span
+                          className={`font-semibold ${categoryInsight.trend === "increase" ? "text-red-400" : "text-green-400"}`}
+                        >
+                          {" "}
+                          {amountText}{" "}
+                        </span>
+                        <span className="text-[#6B7280] dark:text-[#A1A1AA]">
+                          {categoryInsight.trend === "increase"
+                            ? "higher than"
+                            : "lower than"}{" "}
+                          {insights.comparisonLabel}
+                        </span>
+                      </div>
+                    )}
+                    </div>
+                    
+                  <span>
+                     ₹{" "}
+                    <CountUp
+                      end={item.value}
+                      formattingFn={(value) =>
+                        isCompactView
+                          ? formatValue(value)
+                          : value.toLocaleString("en-IN")
+                      }
+                      duration={0.5}
+                      />
+                      </span>
+                </div>
 
-              <p className="text-sm mt-1 font-semibold text-[#0F0F0F] dark:text-[#A1A1AA] ">
-                {item.percentage}% of total budget
-              </p>
-            </div>
-          ))}
+                
+                {categoryInsight?.available && (
+                      <div
+                        className={`inline-flex lg:hidden items-center gap-1 rounded-full  text-xs font-medium w-fit ${categoryInsight.trend === "increase" ? "text-red-400" : "text-green-400"}`}
+                      >
+                        {" "}
+                        {/* Arrow */}{" "}
+                        {categoryInsight.trend === "increase" ? (
+                          <TrendingUp className="h-3 w-3 text-red-400" />
+                        ) : (
+                          <TrendingDown className="h-3 w-3 text-green-400" />
+                        )}{" "}
+                        {/* Amount */}{" "}
+                        <span
+                          className={`font-semibold ${categoryInsight.trend === "increase" ? "text-red-400" : "text-green-400"}`}
+                        >
+                          {" "}
+                          {amountText}{" "}
+                        </span>
+                        <span className="text-[#6B7280] dark:text-[#A1A1AA]">
+                          {categoryInsight.trend === "increase"
+                            ? "higher than"
+                            : "lower than"}{" "}
+                          {insights.comparisonLabel}
+                        </span>
+                      </div>
+                    )}
+                  
+
+                <div className="w-full h-3 rounded-full bg-[#EAEAEA] dark:bg-[#0F0F0F] overflow-hidden">
+                  <div
+                    className="h-3 rounded-full transition-all duration-800"
+                    style={{
+                      width: animated ? `${item.percentage}%` : "0%",
+                      backgroundColor: item.color,
+                    }}
+                  />
+                </div>
+
+                <div className="mt-1 flex items-center justify-between text-sm font-semibold text-[#0F0F0F] dark:text-[#A1A1AA]">
+                  <span>{item.percentage}% of total budget</span>
+                </div>
+              </div>
+            );
+          })}
         </>
       )}
     </div>

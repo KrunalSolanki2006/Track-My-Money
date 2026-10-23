@@ -1,26 +1,32 @@
 import { useContext } from "react";
 import { ExpenseContext } from "../../Context/ExpenseContext";
-import { NavLink } from "react-router-dom";
 import { Categories } from "../Categories";
+import { formatValue } from "../../Utils/CommonFunction";
+import CountUp from "react-countup";
+import { CommonContext } from "../../Context/CommonContext";
+
 
 function RecentExpense() {
   const { expenseData, loadingExpense } = useContext(ExpenseContext);
+
+  const { isCompactView } = useContext(CommonContext);
+
 
   const recentdata = [...expenseData]
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     .slice(0, 4);
 
   return (
-    <>
+    <div className="w-full">
       {loadingExpense && isLoggedIn
         ? [...Array(4)].map((_, index) => (
             <div
               key={index}
-              className="flex justify-between p-3 pl-8 pr-8 animate-pulse"
+              className="flex justify-between p-2 animate-pulse"
             >
               <div className="flex gap-4 items-center">
                 <div
-                  className="w-10 h-10 bg-[#171717]/5
+                  className="w-7 h-7 bg-[#171717]/5
  backdrop-blur-sm  dark:bg-[#2A2A2A] rounded-2xl"
                 ></div>
 
@@ -42,7 +48,9 @@ function RecentExpense() {
               ></div>
             </div>
           ))
-        : recentdata.map((data) => {
+        : 
+        <>
+      {recentdata.map((data) => {
             const catObj = Categories.find((c) => c.name === data.category);
 
             const date = new Date(data.date);
@@ -54,8 +62,10 @@ function RecentExpense() {
             const color = catObj?.color;
 
             return (
+              <>
               <div key={data.id}>
-                <div className="flex justify-between p-3  lg:pl-8 lg:pr-8">
+                
+                <div className="flex justify-between p-2 w-full">
                   <div className="flex gap-4 items-center">
                     <p className={`p-2 rounded-2xl ${color}`}>
                       {Icon && <Icon size={25} />}
@@ -66,9 +76,6 @@ function RecentExpense() {
                         <p className="font-semibold text-lgtext-[#111827] dark:text-[#A1A1AA]">
                           {data.category}
                         </p>
-                        <p className="hidden sm:block  font-semibold text-lgtext-[#111827] dark:text-[#A1A1AA]">
-                          ({data.subCategory})
-                        </p>
                       </div>
 
                       <p className="text-[#111827] dark:text-[#F0F0F0]">
@@ -78,23 +85,29 @@ function RecentExpense() {
                   </div>
 
                   <p className="text-[#DC2626] dark:text-[#F87171] font-semibold text-lg">
-                    -₹ {data.amount}
+                    -₹  
+                    <CountUp
+                      end={data.amount}
+                      formattingFn={(value) =>
+                        isCompactView
+                          ? formatValue(value)
+                          : value.toLocaleString("en-IN")
+                      }
+                      duration={0.5}
+                    />
                   </p>
                 </div>
               </div>
+              </>
             );
-          })}
-
-      <div className="flex">
-        <NavLink
-          to="/Expense"
-          className="underline underline-offset ml-auto p-6 text-[#111827] dark:text-[#A1A1AA]"
-        >
-          View All
-        </NavLink>
-      </div>
-    </>
+            
+      })}
+      </>}
+        
+    </div>
+    
   );
+  
 }
 
 export default RecentExpense;

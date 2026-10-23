@@ -17,28 +17,6 @@ export const signUp = async (userData) => {
   }
 };
 
-export const verifyOtp = async (otpData) => {
-
-  console.log("verifyOtp API called");
-
-   try {
-    const res = await fetch(`${API_BASE}/account/signup/verify-otp`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(otpData),
-    });
-    const data = await res.json();
-   
-    if (!res.ok) throw data;
-    return data;
-  } catch (error) {
-    throw error;
-  }
-
-}
-
-
 export const signIn = async (userData) => {
   try {
     const res = await fetch(`${API_BASE}/account/signin`, {

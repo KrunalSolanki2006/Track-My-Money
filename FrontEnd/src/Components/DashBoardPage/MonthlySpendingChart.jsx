@@ -4,8 +4,6 @@ import { BudgetContext } from "../../Context/BudgetContext.jsx";
 import { CommonContext } from "../../Context/CommonContext.jsx";
 import {
   ResponsiveContainer,
-  LineChart,
-  Line,
   XAxis,
   YAxis,
   Tooltip,
@@ -54,20 +52,19 @@ function MonthlySpendingChart() {
   const data = getMonthlyData(expenseData, parseInt(year), parseInt(month) - 1);
 
   return (
-  <div>
+  <div  className="p-2">
   
   {/* Header */}
-  <div >
+  <div>
     
-    <div className="mb-5">
-      <h2 className="text-xl font-semibold tracking-tight text-[#111827] dark:text-white text-center">
-        Monthly Spending
+      <h2 className="text-xl font-semibold tracking-tight text-[#111827] dark:text-white  mb-5">
+        Daily Spending Trend
       </h2>
     </div>
-  </div>
+  
 
   {loadingExpense && isLoggedIn ? (
-    <div className="w-full h-[280px] rounded-2xl bg-[#F3F4F6] dark:bg-[#222222] animate-pulse" />
+    <div className=" h-[280px] rounded-2xl bg-[#F3F4F6] dark:bg-[#222222] animate-pulse" />
   ) : (
     <div className="h-[280px] ">
       <ResponsiveContainer width="100%" height="100%">

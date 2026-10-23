@@ -1,10 +1,13 @@
 import { useContext, useMemo } from "react";
 import { ExpenseContext } from "../../Context/ExpenseContext";
-import { Crown, TrendingUp } from "lucide-react";
 import { FaArrowUp } from "react-icons/fa";
+import { formatValue } from "../../Utils/CommonFunction";
+import CountUp from "react-countup";
+import { CommonContext } from "../../Context/CommonContext";
 
 function TopExpense({ DailyAvgAmount }) {
   const { expenseData } = useContext(ExpenseContext);
+  const { isCompactView } = useContext(CommonContext);
 
   const topExpenseDays = useMemo(() => {
     if (!expenseData || expenseData.length === 0) return [];
@@ -35,28 +38,24 @@ function TopExpense({ DailyAvgAmount }) {
       }));
   }, [expenseData, DailyAvgAmount]);
 
-  console.log(topExpenseDays);
-  console.log(expenseData);
-
+ 
   return (
-    <div>
-      <div className="mb-3 mt-2">
-        <h2 className="text-xl font-semibold tracking-tight  p-2 text-center text-[#111827] dark:text-[#F5F5F5]">
+    <div className="">
+      <div className="">
+        <h2 className="text-xl font-semibold tracking-tight  p-2  mb-3 text-[#111827] dark:text-[#F5F5F5]">
           Top 5 Highest Expense Days
         </h2>
       </div>
 
-      {/* Desktop Table */}
-      <div className="hidden sm:block w-full p-3 lg:pl-8 lg:pr-8 ">
+      
+      <div className="hidden sm:block w-full p-2 ">
         {/* Header */}
         <div
           className="
       grid 
       grid-cols-[70px_1.4fr_1fr_120px]
       items-center
-      px-5 lg:px-6
-      py-3
-      border-y
+      px-6
       border-[#ECECEC]
       dark:border-[#1F1F1F]
       bg-[#8365651A] dark:bg-[#83656533]
@@ -86,7 +85,7 @@ function TopExpense({ DailyAvgAmount }) {
           grid-cols-[70px_1.4fr_1fr_120px]
           items-center
           px-4 lg:px-4
-          py-2
+          py-1.5
           transition-all
           duration-300
           hover:bg-[#FAFAFA]
@@ -98,7 +97,7 @@ function TopExpense({ DailyAvgAmount }) {
               <div className="flex items-center">
                 <div
                   className={`
-              w-10 h-10
+              w-5 h-5
               rounded-full
               flex items-center justify-center
               text-sm font-bold
@@ -120,19 +119,29 @@ function TopExpense({ DailyAvgAmount }) {
 
               {/* Date */}
               <div className="min-w-0">
-                <p className="font-medium text-sm lg:text-base text-black dark:text-white truncate">
+                <p className="text-black dark:text-white truncate">
                   {new Date(item.date).toLocaleDateString("en-IN", {
                     day: "numeric",
                     month: "short",
-                    year: "numeric",
+                    
                   })}
                 </p>
               </div>
 
               {/* Total */}
               <div className="flex justify-center">
-                <p className="font-semibold text-sm lg:text-base text-black dark:text-white">
-                  ₹{item.total}
+                <p className="text-sm lg:text-base text-black dark:text-white">
+                   ₹
+                    <CountUp
+                      end={item.total}
+                      formattingFn={(value) =>
+                        isCompactView
+                          ? formatValue(value)
+                          : value.toLocaleString("en-IN")
+                      }
+                      duration={0.5}
+                    />
+                  
                 </p>
               </div>
 
@@ -173,13 +182,13 @@ function TopExpense({ DailyAvgAmount }) {
         {topExpenseDays.map((item) => (
           <div
             key={item.date}
-            className="border border-[#EAEAEA] dark:border-[#1F1F1F] rounded-2xl p-3 bg-[#FFFFFF] dark:bg-[#121212] shadow-sm space-y-4"
+            className="border border-[#EAEAEA] dark:border-[#1F1F1F] rounded-2xl p-3 bg-[#FFFFFF] dark:bg-[#121212] shadow-sm space-y-2"
           >
             {/* Top Section */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border
+                  className={`w-8 h-8 rounded-full flex items-center justify-center font-bold border
                 ${
                   item.rank === 1
                     ? "bg-yellow-400 text-black border-yellow-500 dark:bg-[#4A3B00] dark:text-[#FFD84D] dark:border-[#FFD84D]"
@@ -203,16 +212,26 @@ function TopExpense({ DailyAvgAmount }) {
                 </div>
               </div>
 
-              <div className="text-right space-y-1">
+              <div className="text-right">
                 <p className="text-xs text-[#6B7280]">Total</p>
                 <p className="text-lg font-bold text-black dark:text-white">
-                  ₹{item.total}
+                   ₹
+                    <CountUp
+                      end={item.total}
+                      formattingFn={(value) =>
+                        isCompactView
+                          ? formatValue(value)
+                          : value.toLocaleString("en-IN")
+                      }
+                      duration={0.5}
+                    />
+                  
                 </p>
               </div>
             </div>
 
             {/* Bottom Section */}
-            <div className="flex items-center justify-between pt-3 border-t border-[#ECECEC] dark:border-[#1F1F1F]">
+            <div className="flex items-center justify-between pt-1 border-t border-[#ECECEC] dark:border-[#1F1F1F]">
               <p className="text-sm text-[#6B7280]">vs Daily Avg</p>
               <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFE8E9] dark:bg-[#2A0E0E]">
                 <FaArrowUp

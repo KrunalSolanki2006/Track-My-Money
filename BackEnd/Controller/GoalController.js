@@ -1,15 +1,14 @@
 import Goal from "../Models/Goal.js";
 
-
 export const addGoal = async (req, res) => {
   try {
-    const { goalName,description,targetAmount} = req.body;
+    const { goalName, description, targetAmount } = req.body;
 
     const goal = await Goal.create({
-      userId: req.session.userId,
+      userId: req.user._id,
       goalName,
       description,
-      targetAmount
+      targetAmount,
     });
 
     res.status(201).json(goal);
@@ -25,29 +24,29 @@ export const updateGoal = async (req, res) => {
     const goal = await Goal.findOneAndUpdate(
       {
         _id: req.params.id,
-        userId: req.session.userId
+        userId: req.user._id,
       },
       {
         goalName,
         description,
-        targetAmount
+        targetAmount,
       },
       {
         new: true,
-        runValidators: true
-      }
+        runValidators: true,
+      },
     );
 
     if (!goal) {
       return res.status(404).json({
-        message: "Goal not found"
+        message: "Goal not found",
       });
     }
 
     res.json(goal);
   } catch (err) {
     res.status(500).json({
-      message: err.message
+      message: err.message,
     });
   }
 };
@@ -56,7 +55,7 @@ export const deleteGoal = async (req, res) => {
   try {
     const goal = await Goal.findOneAndDelete({
       _id: req.params.id,
-      userId: req.session.userId,
+      userId: req.user._id,
     });
 
     if (!goal) {
@@ -76,10 +75,9 @@ export const deleteGoal = async (req, res) => {
 };
 
 export const getAllGoalData = async (req, res) => {
-  
   try {
     const goals = await Goal.find({
-      userId: req.session.userId,
+      userId: req.user._id,
     });
 
     res.status(200).json(goals);
@@ -88,5 +86,4 @@ export const getAllGoalData = async (req, res) => {
       message: err.message,
     });
   }
-
 };
