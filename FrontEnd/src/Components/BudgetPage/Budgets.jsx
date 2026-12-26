@@ -41,10 +41,10 @@ function Budgets() {
   }, []);
 
   return (
-    <div className="flex  min-h-screen dark:bg-[#0B0B0C] bg-[#FFFFFF] w-full">
+    <div className="flex h-dvh w-full overflow-hidden dark:bg-[#0B0B0C] bg-[#FFFFFF] ">
       <SideManu />
 
-      <div className="flex-1  sm:m-3 sm:border sm:border-[#b1b1b1] sm:dark:border-[#262626] dark:bg-[#0B0B0C] rounded-2xl w-full bg-[#FFFFFF] ">
+      <div className="flex-1  sm:m-3 sm:border sm:border-[#b1b1b1] sm:dark:border-[#262626] dark:bg-[#0B0B0C] rounded-2xl w-full bg-[#FFFFFF]  overflow-y-auto ">
         <div className="flex gap-3 p-3">
           <button
             className="min-[900px]:hidden     rounded-xl dark:border-[#262626] text-[#6B7280]"

@@ -77,7 +77,7 @@ function MyProfilePage() {
   const onClose = () => setShowForm(false);
 
   return (
-    <div className="flex dark:bg-[#0B0B0C] bg-[#FFFFFF] min-h-screen overflow-x-hidden">
+    <div className="flex h-dvh w-full overflow-hidden dark:bg-[#0B0B0C] bg-[#FFFFFF]">
       <SideManu />
 
       <div className="flex-1 text-white">
@@ -85,7 +85,7 @@ function MyProfilePage() {
 
         {profile && (
           <>
-            <div className="bg-[#FFFFFF]  sm:border   sm:border-[#b1b1b1] sm:dark:border-[#262626] dark:bg-[#0B0B0C] flex-1 flex flex-col sm:m-3 min-[900px]:m-3 p-3 min-[900px]:p-5 rounded-2xl">
+            <div className="bg-[#FFFFFF]  sm:border   sm:border-[#b1b1b1] sm:dark:border-[#262626] dark:bg-[#0B0B0C] flex-1 flex flex-col sm:m-3 min-[900px]:m-3 p-3 min-[900px]:p-5 rounded-2xl overflow-hidden overflow-y-auto">
               <button
                 className="fixed landscape:top-6 min-[900px]:hidden   rounded-2xl dark:border-[#262626] text-[#6B7280]"
                 onClick={() => setOpen(true)}

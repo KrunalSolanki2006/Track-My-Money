@@ -1,5 +1,5 @@
 
-  import express from "express";
+import express from "express";
 import mongoose from "mongoose";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -14,7 +14,9 @@ import budgetRoutes from "./Routers/budgetRoutes.js";
 import AccountRoutes from "./Routers/accountRouters.js";
 import ProfileRoutes from "./Routers/myProfileRouters.js";
 import SavingRoutes from "./Routers/SavingRouters.js";
-import aiRoutes from "./Routers/aiRoutes.js";
+import chatbotRoutes from "./Routers/chatbotRoutes.js";
+import CustomGroupRoutes from "./Routers/customeGroupRoutes.js";
+
 
 const app = express();
 
@@ -64,8 +66,9 @@ app.use("/api/profile", ProfileRoutes);
 app.use("/api/savingData", SavingRoutes);
 
 // AI
-app.use("/api/ai", aiRoutes);
+app.use("/api/chatbot", chatbotRoutes);
 
+app.use("/api/custom-groups", CustomGroupRoutes);
 
 // ==========================================
 // REPORTS

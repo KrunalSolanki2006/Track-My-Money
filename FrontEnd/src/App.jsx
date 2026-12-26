@@ -18,6 +18,7 @@ import AuthLayout from "./Authlayout";
 import "./App.css";
 import PrivacyPolicy from "./Components/PrivatePolicy";
 import TermsOfService from "./Components/TermsAndService";
+import CustomGroupsDashBoard from "./Components/GroupingPage/CustomGroupsdashBoard";
 
 function App() {
   const { isLoggedIn, loading } = useContext(CommonContext);
@@ -84,6 +85,14 @@ function App() {
           element: (
             <ProtectedRoute isLoggedIn={isLoggedIn}>
               <MyProfilePage />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: "/custom-groups",
+          element: (
+            <ProtectedRoute isLoggedIn={isLoggedIn}>
+              <CustomGroupsDashBoard/>
             </ProtectedRoute>
           ),
         },

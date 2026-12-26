@@ -26,7 +26,7 @@ import { Menu, X } from "lucide-react";
 import TopExpense from "./TopExpense.jsx";
 import InsightBadge from "../InsightBadge.jsx";
 import { NavLink } from "react-router-dom";
-
+import FloatingChatbot from "../AIAssistance/FloatingChatbot.jsx";
 
 function DashBoard() {
   const { totalExpense, loadingExpense, insights } = useContext(ExpenseContext);
@@ -185,10 +185,10 @@ function DashBoard() {
   const label = insights.comparisonLabel || "";
 
   return (
-    <div id="root" className="flex w-full dark:bg-[#0B0B0C] bg-[#FFFFFF]">
+    <div id="root" className="flex h-dvh w-full overflow-hidden dark:bg-[#0B0B0C] bg-[#FFFFFF]">
       <SideManu />
 
-      <div className="bg-[#FFFFFF] sm:border rounded-2xl sm:border-[#b1b1b1] sm:dark:border-[#262626] dark:bg-[#0B0B0C] border border-[#b1b1b1] shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:m-3 mt-2 flex-1 flex flex-col p-2 sm:p-4 lg:p-5  overflow-hidden">
+      <div className="bg-[#FFFFFF] sm:border rounded-2xl sm:border-[#b1b1b1] sm:dark:border-[#262626] dark:bg-[#0B0B0C] border border-[#b1b1b1] shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:m-3 mt-2 flex-1 flex flex-col p-2 sm:p-4 lg:p-5  overflow-hidden overflow-y-auto ">
         <div className="fixed top-0 left-0 right-0  min-[900px]:static landscape:relative bg-[#FFFFFF] dark:bg-[#0B0B0C] border-b border-[#F1F5F9] dark:border-[#262626] px-2 py-1 rounded-b-2xl sm:border-0 sm:rounded-none sm:px-0 sm:py-0 ">
           <div className="flex items-center  ">
             <button
@@ -239,7 +239,7 @@ function DashBoard() {
 
         <div className="mt-13 md:mt-4 md:mb-4 lg:mt-4 lg:mb-4 w-full ">
           <h1 className="text-[#111827] dark:text-[#FAFAFA] text-xl md:text-2xl lg:text-3xl font-bold">
-            Welcome {userName || userInfo.name}! 👋
+            Welcome {userName || userInfo?.name || "User"}! 👋
             </h1>
           <p className="text-[#6B7280] dark:text-[#A1A1AA] text-sm">
             Everything you need to keep your finances on track.
@@ -559,6 +559,8 @@ function DashBoard() {
       </div>
 
       {showForm && <AddExpense id={null} onClose={closeForm} />}
+
+      <FloatingChatbot/>
     </div>
   );
 }

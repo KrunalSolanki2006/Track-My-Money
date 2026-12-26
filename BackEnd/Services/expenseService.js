@@ -1,3 +1,4 @@
+
 import Expense from "../Models/expense.js";
 
 export const createExpense = async (expenseData) => {
@@ -8,11 +9,11 @@ export const createExpense = async (expenseData) => {
     date,
     paymentMethod,
     userId,
+    groupId,
   } = expenseData;
 
   // If category is missing, use your existing ML model
   if (!category || category.trim() === "") {
-
     const response = await fetch("http://127.0.0.1:5000/predict", {
       method: "POST",
       headers: {
@@ -28,7 +29,6 @@ export const createExpense = async (expenseData) => {
     }
 
     const prediction = await response.json();
-
     category = prediction.category;
   }
 
@@ -39,9 +39,12 @@ export const createExpense = async (expenseData) => {
     date,
     paymentMethod,
     userId,
+    groupId: groupId || null, 
   });
 
   await expense.save();
+
+  
 
   return expense;
 };

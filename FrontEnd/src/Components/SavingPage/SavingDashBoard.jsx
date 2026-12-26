@@ -20,8 +20,7 @@ const SavingDashBoard = () => {
     useContext(CommonContext);
   const { showForm } = useContext(GoalContext);
 
-  console.log("mkmkm", MonthDataValue)
-
+ 
   const textRef = useRef(null);
 
   useEffect(() => {
@@ -40,10 +39,10 @@ const SavingDashBoard = () => {
       : 0;
 
   return (
-    <div className="flex w-full dark:bg-[#0B0B0C] bg-[#FFFFFF]">
+    <div className="flex h-dvh w-full overflow-hidden dark:bg-[#0B0B0C] bg-[#FFFFFF]">
       <SideManu />
 
-      <div className="bg-[#FFFFFF] sm:border rounded-2xl sm:border-[#b1b1b1] sm:dark:border-[#262626] dark:bg-[#0B0B0C]   shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:m-3 mt-2 flex-1 flex flex-col p-2 sm:p-4 lg:p-5  overflow-hidden">
+      <div className="bg-[#FFFFFF] sm:border rounded-2xl sm:border-[#b1b1b1] sm:dark:border-[#262626] dark:bg-[#0B0B0C]   shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:m-3 mt-2 flex-1 flex flex-col p-2 sm:p-4 lg:p-5  overflow-hidden overflow-y-auto">
         <div className="flex  gap-3">
           <button
             className="lg:hidden   rounded-lg text-[#6B7280]"

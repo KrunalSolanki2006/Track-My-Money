@@ -1,28 +1,23 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { MdLogin, MdLogout } from "react-icons/md";
 
-import { TfiWallet } from "react-icons/tfi";
-import { BsBank } from "react-icons/bs";
-import { RiMoneyDollarBoxLine } from "react-icons/ri";
-import { CgProfile } from "react-icons/cg";
-import { MdOutlineAnalytics } from "react-icons/md";
 import { CommonContext } from "../Context/CommonContext";
 import { ExpenseContext } from "../Context/ExpenseContext";
 import { BudgetContext } from "../Context/BudgetContext";
-import { useState, useContext } from "react";
+import {  useContext } from "react";
 import Images from "../Image";
 import appIcon from "../Images/appIcon.png";
 import { userLogout } from "../Services/AuthService/AuthServices";
-import { set } from "date-fns";
-import { Menu, X } from "lucide-react";
+import {  X } from "lucide-react";
 import DarkModeToggle from "./DarkModeToggle";
 import {
-  LayoutDashboard,
+   LayoutDashboard,
   ReceiptText,
   WalletCards,
   PiggyBank,
   UserRound,
   LogOut,
+  FolderKanban
 } from "lucide-react";
 
 
@@ -57,7 +52,7 @@ function SideManu() {
       <div
         className={`
     fixed top-0 left-0 z-20 lg:z-0
-      landscape:w-64 overflow-y-auto h-min-screen
+      landscape:w-64 overflow-y-auto  h-178 shrink-0 
     bg-[#FFFFFF] dark:bg-[#0B0B0C]
     border border-[#b1b1b1]
     dark:border-[#262626]
@@ -159,6 +154,24 @@ function SideManu() {
                   Budgets
                 </NavLink>
               </li>
+
+               <li>
+            <NavLink
+              to="/custom-groups"
+              className={({ isActive }) =>
+                ` hover:translate-x-1 group flex items-center pl-6 p-2 m-2 rounded-xl text-lg font-semibold transition-all duration-200 
+            ${
+              isActive
+                ? "bg-[#8365651A] dark:bg-[#83656533] text-[#6B4F4F] dark:text-[#F5F5F5] shadow-sm"
+                : "text-[#111827] dark:text-[#D4D4D4]"
+            }`
+              }
+              onClick={() => setOpen(false)}
+            >
+              <FolderKanban className="mr-3 w-5 h-5" />
+              Custom Groups
+            </NavLink>
+          </li>
 
                <li>
                 <NavLink
