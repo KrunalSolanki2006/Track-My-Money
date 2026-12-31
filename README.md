@@ -387,11 +387,15 @@ TrackMyMoney includes a Python/Flask microservice (`ML/app.py`) for **automatic 
 
 | Budget Management | Custom Groups |
 | :---: | :---: |
-| ![Budget Management](screenshots/budgets.jpg) | ![Custom Groups](screenshots/custom-groups.png) |
+| ![Budget Management](screenshots/budgets.png) | ![Custom Groups](screenshots/custom-groups.png) |
 
-| Savings & Goals | Landing Page |
+| Savings & Goals | My Profile |
 | :---: | :---: |
-| ![Savings & Goals](screenshots/savings.png) | ![Landing Page](screenshots/landing-page.jpg) |
+| ![Savings & Goals](screenshots/savings.png) | ![My Profile](screenshots/my-profile.jpg) |
+
+| Landing Page | |
+| :---: | :---: |
+| ![Landing Page](screenshots/landing-page.jpg) | |
 
 ---
 
