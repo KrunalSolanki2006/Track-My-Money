@@ -32,4 +32,8 @@ const GoalSchema = new mongoose.Schema(
 { timestamps: true }
 );
 
-export default mongoose.model("Goaldata", GoalSchema);
+const Goaldata =
+  mongoose.models.Goaldata ||
+  mongoose.model("Goaldata", GoalSchema);
+
+export default Goaldata;

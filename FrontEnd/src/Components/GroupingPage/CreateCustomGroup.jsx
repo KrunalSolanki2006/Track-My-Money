@@ -106,14 +106,14 @@ function CreateCustomGroup({ onSuccess, onCancel }) {
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="e.g. Diwali 2026, Goa Trip, College Semester"
-            maxLength={100}
+            maxLength={20}
             required
             autoFocus
             className="border px-3 py-2 w-full rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA]"
           />
 
           <p className="mt-1 text-right text-xs text-gray-400">
-            {name.length}/100
+            {name.length}/20
           </p>
         </div>
 
@@ -130,13 +130,13 @@ function CreateCustomGroup({ onSuccess, onCancel }) {
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder="What expenses will this group contain?"
-            maxLength={500}
+            maxLength={30}
             rows={4}
             className="border px-3 py-2 w-full rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA]"
           />
 
           <p className="mt-1 text-right text-xs text-gray-400">
-            {description.length}/500
+            {description.length}30
           </p>
         </div>
       </div>

@@ -42,7 +42,8 @@ const SavingDashBoard = () => {
     <div className="flex h-dvh w-full overflow-hidden dark:bg-[#0B0B0C] bg-[#FFFFFF]">
       <SideManu />
 
-      <div className="bg-[#FFFFFF] sm:border rounded-2xl sm:border-[#b1b1b1] sm:dark:border-[#262626] dark:bg-[#0B0B0C]   shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:m-3 mt-2 flex-1 flex flex-col p-2 sm:p-4 lg:p-5  overflow-hidden overflow-y-auto">
+      <div className="bg-[#FFFFFF] sm:border rounded-2xl sm:border-[#b1b1b1] sm:dark:border-[#262626] dark:bg-[#0B0B0C]   shadow-[0_2px_12px_rgba(15,23,42,0.04)] sm:m-3 mt-2 flex-1 flex flex-col p-2 sm:p-4 lg:p-5  overflow-hidden overflow-y-auto ">
+        
         <div className="flex  gap-3">
           <button
             className="lg:hidden   rounded-lg text-[#6B7280]"
@@ -70,9 +71,12 @@ const SavingDashBoard = () => {
               </p>
               </div>
         </div>
-
+         
+          
+        <div className="lg:flex sm:gap-[0%] lg:gap-[3%]">
+        <div className="sm:w-[0%] lg:w-[75%]">
         <div className="flex items-center justify-center">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2  gap-4   mb-3 mt-5  sm:pl-[20%]  sm:pr-[20%] ">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2  gap-4   mb-3 mt-5">
             <div className="min-[900px]:h-32 rounded-2xl border   flex flex-col justify-center p-4 bg-[#FFFFFF]  dark:bg-[#151515] border-[#b1b1b1] dark:border-[#262626]  transition-all duration-200 hover:-translate-y-1 dark:hover:border-[#333333] shadow-[0_2px_10px_rgba(15,23,42,0.04)] ">
               <div className="flex gap-6">
               <MdSavings className="p-2 w-12 h-12 mt-2 rounded-full text-2xl  bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400" />
@@ -135,11 +139,14 @@ const SavingDashBoard = () => {
             />
           </div>
 
-          <div className={`sm:w-[40%] xl:w-[25%] rounded-2xl border border-[#b1b1b1] dark:border-[#262626] transition-all duration-200  hover:-translate-y-1 dark:hover:border-[#333333] ${loadingData ? "bg-[#FFFFFF]/5 backdrop-blur-sm dark:bg-[#2A2A2A] animate-pulse" : "bg-[#FFFFFF] dark:bg-[#1A1A1A]"}`}>
+           </div>
+           </div>
+
+           <div className={`sm:w-[40%] xl:w-[25%] rounded-2xl border border-[#b1b1b1] dark:border-[#262626] transition-all duration-200  hover:-translate-y-1 dark:hover:border-[#333333] ${loadingData ? "bg-[#FFFFFF]/5 backdrop-blur-sm dark:bg-[#2A2A2A] animate-pulse" : "bg-[#FFFFFF] dark:bg-[#1A1A1A]"}`}>
             {!loadingData && 
               <>
                 <p className="text-xl font-semibold tracking-tight text-center text-[#111827] dark:text-[#FAFAFA] pt-4">
-               Monthly Savings
+               Monthly Savings {`( ${MonthDataValue.split(" ")[1]} )`}
                  </p>
              
 
@@ -180,10 +187,11 @@ const SavingDashBoard = () => {
   
         
               </>
-
             }
             </div>
             </div>
+            
+          
           
     
       {showForm && (
@@ -195,3 +203,15 @@ const SavingDashBoard = () => {
 };
 
 export default SavingDashBoard;
+
+/*
+
+ 
+
+
+
+
+
+
+
+*/

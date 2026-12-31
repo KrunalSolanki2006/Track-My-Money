@@ -176,7 +176,7 @@ function Budgets() {
         <div className="border border-[#b1b1b1] dark:border-[#262626] rounded-xl mx-3 mt-5  mb-5 dark:bg-[#1A1A1A]  transition-all duration-200 hover:-translate-y-1 dark:hover:border-[#333333] shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-2">
           {isLoggedIn && totalExpense ? (
             <>
-              <h2 className="text-xl font-semibold tracking-tight mb-4 dark:text-[#F5F5F5] text-[#111827] text-center p-4">
+              <h2 className="text-xl font-semibold tracking-tight mb-4 dark:text-[#F5F5F5] text-[#111827]  p-4">
                 Spending Categories
               </h2>
 

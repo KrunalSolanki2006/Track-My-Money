@@ -25,5 +25,5 @@ const BudgetSchema = new mongoose.Schema({
 
 BudgetSchema.index({ userId: 1, date: 1 });
 
-export default mongoose.model("BudgetData", BudgetSchema);
+export default mongoose.models.BudgetData || mongoose.model("BudgetData", BudgetSchema);
 

@@ -64,7 +64,7 @@ const getErrorMessage = (error) =>
   error?.data?.message ||
   (typeof error === "string" ? error : "Something went wrong.");
 
-function CustomGroupDetails({ groupId, onBack }) {
+function CustomGroupDetails({ groupId, onBack, groupNumber = 1 }) {
   console.log("Group ID:", groupId);
   const { id } = useParams();
   const navigate = useNavigate();
@@ -280,8 +280,26 @@ function CustomGroupDetails({ groupId, onBack }) {
     }
   };
 
+  const textColors = [
+    "#16A34A",
+    "#2563EB",
+    "#F97316",
+    "#FACC15",
+    "#14B8A6",
+    "#EF4444",
+    "#E11D48",
+    "#EC4899",
+    "#6366F1",
+    "#8B5CF6",
+    "#0EA5E9",
+    "#22C55E",
+    "#64748B",
+    "#65A30D",
+    "#A855F7",
+  ];
+
   return (
-    <div className="flex h-dv w-full overflow-hidden bg-white dark:bg-[#0B0B0C]">
+    <div className="flex h-dvh w-full overflow-hidden bg-white dark:bg-[#0B0B0C]">
       <SideManu />
 
       {open && (
@@ -291,9 +309,9 @@ function CustomGroupDetails({ groupId, onBack }) {
         />
       )}
 
-      <main className="min-w-0 flex-1 p-2 sm:p-3 lg:p-4">
-        <div className="min-h-[calc(100vh-16px)] rounded-2xl border border-gray-200 bg-white dark:border-[#262626] dark:bg-[#0B0B0C] ">
-          <header className="flex items-start gap-3 border-b border-gray-200 p-4 dark:border-[#262626] sm:p-6">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col p-2 sm:p-3 lg:p-4">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-[#262626] dark:bg-[#0B0B0C]">
+          <header className="flex shrink-0 items-start gap-3 border-b border-gray-200 p-4 dark:border-[#262626] sm:p-6">
             <button
               type="button"
               aria-label="Open sidebar"
@@ -320,22 +338,16 @@ function CustomGroupDetails({ groupId, onBack }) {
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="break-words text-2xl font-bold text-gray-900 dark:text-white sm:text-4xl">
+                <h1
+                  className="break-words text-2xl font-bold sm:text-4xl"
+                  style={{
+                    color: textColors[(groupNumber - 1) % textColors.length],
+                  }}
+                >
                   {loading
                     ? "Loading group..."
                     : group?.name || "Group Details"}
                 </h1>
-                {group && (
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-lg font-medium capitalize ${
-                      group.status === "archived"
-                        ? "bg-gray-100 text-gray-600 dark:bg-[#262626] dark:text-gray-300"
-                        : "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
-                    }`}
-                  >
-                    {group.status || "active"}
-                  </span>
-                )}
               </div>
 
               <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
@@ -362,7 +374,7 @@ function CustomGroupDetails({ groupId, onBack }) {
             )}
           </header>
 
-          <div className="space-y-6 p-4 sm:p-6">
+          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto overflow-x-hidden p-4 sm:p-6">
             {error && (
               <div
                 role="alert"
@@ -400,8 +412,8 @@ function CustomGroupDetails({ groupId, onBack }) {
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-                    <CalendarDays size={17} className="text-[#836565]" />
+                  <div className="flex shrink-0 items-center gap-2 text-sm text-gray-900 dark:text-white">
+                    <CalendarDays size={20} className="text-blue-500" />
                     Created {formatDate(group.createdAt)}
                   </div>
                 </section>

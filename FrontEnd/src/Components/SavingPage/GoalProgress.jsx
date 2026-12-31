@@ -1,43 +1,46 @@
 import { useState, useEffect, useContext } from "react";
 import { deleteGoal } from "../../Services/SavingService/SavingService";
 import { GoalContext } from "../../Context/GoalContext";
-import { FaRegEdit } from "react-icons/fa";
-import { MdDelete } from "react-icons/md";
 import CountUp from "react-countup";
 import CompletedGoalIcon from "../../Images/goal.png";
 import RemainingGoalIcon from "../../Images/target.png";
 import Images from "../../Image";
+import { Pencil, Trash2 } from "lucide-react";
 
 function GoalProgress({ totalSaving, setUpdateGoal }) {
   const { AllGoalData, setAllGoalData, setShowForm, LoadingGoal } =
     useContext(GoalContext);
 
   const [completedGoal, setCompletedGoal] = useState(false);
-
   const [animated, setAnimated] = useState(false);
 
+  // ================= DELETE GOAL =================
 
   const handleDelete = async (id) => {
     try {
       await deleteGoal(id);
 
-      setAllGoalData((prev) => prev.filter((exp) => exp._id !== id));
+      setAllGoalData((prev) => prev.filter((goal) => goal._id !== id));
     } catch (error) {
-      console.error("Error deleting:", error);
+      console.error("Error deleting goal:", error);
     }
   };
+
+  // ================= EDIT GOAL =================
 
   const openEditForm = (item) => {
     setUpdateGoal(item);
     setShowForm(true);
   };
 
+  // ================= ADD GOAL =================
+
   const openForm = () => {
-    setShowForm(true);
     setUpdateGoal(null);
+    setShowForm(true);
   };
 
-  const closeForm = () => setShowForm(false);
+  // ================= PROGRESS COLORS =================
 
   const LightModeColors = [
     "#4F46E5",
@@ -67,7 +70,7 @@ function GoalProgress({ totalSaving, setUpdateGoal }) {
 
   const darkMode = document.documentElement.classList.contains("dark");
 
-  console.log(LoadingGoal);
+  // ================= PROGRESS ANIMATION =================
 
   useEffect(() => {
     setAnimated(false);
@@ -78,215 +81,278 @@ function GoalProgress({ totalSaving, setUpdateGoal }) {
 
     return () => clearTimeout(timer);
   }, [AllGoalData, completedGoal]);
+
+  // ================= FILTER GOALS =================
+
+  const safeTotalSaving = Math.max(0, Number(totalSaving) || 0);
+
+  const filteredGoals = (AllGoalData || []).filter((item) => {
+    const targetAmount = Math.max(0, Number(item.targetAmount) || 0);
+
+    const remaining = Math.max(0, targetAmount - safeTotalSaving);
+
+    return completedGoal ? remaining === 0 : remaining > 0;
+  });
+
   return (
     <>
-      <div className=" sm:flex justify-between px-2 py-4 gap-3 ">
-        <div className="flex justify-between items-center">
-          <h1 className="text-lg sm:text-2xl font-semibold ml-3 tracking-tight text-[#111827] dark:text-[#FAFAFA] ">
+      {/* ================= PAGE HEADER ================= */}
+
+      <div className="flex flex-col gap-4 px-2 py-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* Heading and Mobile Add Button */}
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="ml-2 text-lg font-semibold tracking-tight text-[#111827] dark:text-[#FAFAFA] sm:text-2xl">
             My Goals
           </h1>
 
           <button
+            type="button"
             onClick={openForm}
-            className="sm:hidden items-center  justify-center rounded-2xl border border-[#b1b1b1] dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#1A1A1A] text-[#111827] dark:text-[#FAFAFA] px-4 py-2 text-sm sm:text-base font-medium shadow-sm transition-all duration-200 hover:bg-[#F8F4F4] dark:hover:bg-[#2B2121] hover:border-[#836565] hover:-translate-y-[2px] active:scale-[0.98]"
+            className="rounded-xl border border-[#b1b1b1] bg-white px-4 py-2 text-sm font-medium text-[#111827] shadow-sm transition-all duration-200 hover:border-[#836565] hover:bg-[#F8F4F4] active:scale-[0.98] dark:border-[#3A2F2F] dark:bg-[#1A1A1A] dark:text-[#FAFAFA] dark:hover:bg-[#2B2121] sm:hidden"
           >
             Add Goal
           </button>
         </div>
 
-        <div className="rounded-xl  text-[#111827] dark:text-[#FAFAFA] mt-2 sm:mt-0 flex gap-5 justify-center">
-          <div className="gap-3 flex dark:bg-[#0B0B0C] bg-[#FFFFFF] border rounded-2xl border-[#b1b1b1] dark:border-[#262626]">
+        {/* ================= GOAL FILTER ================= */}
+
+        <div className="flex justify-center">
+          <div className="flex w-full rounded-xl border border-[#b1b1b1] bg-white p-1 dark:border-[#262626] dark:bg-[#0B0B0C] sm:w-auto">
+            {/* Current Goals */}
             <button
-              className={`px-2 py-1 sm:px-4 sm:py-2 rounded-2xl rounded-r-xl border-[#b1b1b1] dark:border-[#262626] ${
-                completedGoal
-                  ? "dark:bg-[#0B0B0C]"
-                  : "dark:bg-[#151515] bg-[#b1b1b186]"
-              }`}
+              type="button"
               onClick={() => setCompletedGoal(false)}
+              className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium transition-colors sm:flex-none sm:px-4 sm:text-sm ${
+                !completedGoal
+                  ? "bg-[#E8E0E0] text-[#111827] dark:bg-[#262626] dark:text-white"
+                  : "text-[#52525B] hover:bg-[#F8F4F4] dark:text-[#A1A1AA] dark:hover:bg-[#1A1A1A]"
+              }`}
             >
               Current Goals
             </button>
+
+            {/* Completed Goals */}
             <button
-              className={`px-2 py-1 sm:px-4 sm:py-2 rounded-2xl rounded-l-xl sm:border-[#b1b1b1] sm:dark:border-[#262626] ${
-                completedGoal
-                  ? "dark:bg-[#151515] bg-[#b1b1b186]"
-                  : "dark:bg-[#0B0B0C]"
-              }`}
+              type="button"
               onClick={() => setCompletedGoal(true)}
+              className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium transition-colors sm:flex-none sm:px-4 sm:text-sm ${
+                completedGoal
+                  ? "bg-[#E8E0E0] text-[#111827] dark:bg-[#262626] dark:text-white"
+                  : "text-[#52525B] hover:bg-[#F8F4F4] dark:text-[#A1A1AA] dark:hover:bg-[#1A1A1A]"
+              }`}
             >
               Completed Goals
             </button>
           </div>
         </div>
 
+        {/* Desktop Add Button */}
         <button
+          type="button"
           onClick={openForm}
-          className="hidden sm:block items-center  justify-center rounded-2xl border border-[#b1b1b1] dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#1A1A1A] text-[#111827] dark:text-[#FAFAFA] px-4 py-2 text-sm sm:text-base font-medium shadow-sm transition-all duration-200 hover:bg-[#F8F4F4] dark:hover:bg-[#2B2121] hover:border-[#836565] hover:-translate-y-[2px] active:scale-[0.98]"
+          className="hidden rounded-xl border border-[#b1b1b1] bg-white px-4 py-2 text-sm font-medium text-[#111827] shadow-sm transition-all duration-200 hover:-translate-y-[2px] hover:border-[#836565] hover:bg-[#F8F4F4] active:scale-[0.98] dark:border-[#3A2F2F] dark:bg-[#1A1A1A] dark:text-[#FAFAFA] dark:hover:bg-[#2B2121] sm:block"
         >
           Add Goal
         </button>
       </div>
 
+      {/* ================= LOADING STATE ================= */}
+
       {LoadingGoal ? (
-        <>
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 m-2 overflow-y-auto max-h-[400px] pr-2 items-stretch">
-            <div className=" mt-1 h-32 bg-[#FFFFFF]/5 backdrop-blur-sm  dark:bg-[#2A2A2A] animate-pulse rounded-2xl lg:m-2"></div>
-            <div className=" mt-1 h-32 bg-[#FFFFFF]/5 backdrop-blur-sm  dark:bg-[#2A2A2A] animate-pulse rounded-2xl lg:m-2"></div>
-            <div className=" mt-1 h-32 bg-[#FFFFFF]/5 backdrop-blur-sm  dark:bg-[#2A2A2A] animate-pulse rounded-2xl lg:m-2"></div>
-            <div className=" mt-1 h-32 bg-[#FFFFFF]/5 backdrop-blur-sm  dark:bg-[#2A2A2A] animate-pulse rounded-2xl lg:m-2"></div>
-          </div>
-        </>
+        <div className="m-2 grid max-h-[400px] grid-cols-1 gap-4 overflow-y-auto pr-2 lg:grid-cols-3">
+          {[1, 2, 3, 4].map((item) => (
+            <div
+              key={item}
+              className="h-64 animate-pulse rounded-2xl border border-[#E5E7EB] bg-[#F3F4F6] dark:border-[#262626] dark:bg-[#2A2A2A]"
+            />
+          ))}
+        </div>
+      ) : filteredGoals.length === 0 ? (
+        /* ================= EMPTY STATE ================= */
+
+        <div className="flex flex-col items-center justify-center px-4 py-8 text-center">
+          <Images
+            photo={completedGoal ? CompletedGoalIcon : RemainingGoalIcon}
+          />
+
+          <p className="mt-4 text-xl font-semibold text-[#111827] dark:text-[#F5F5F5] sm:text-2xl">
+            {completedGoal ? "No goals completed yet" : "No current goals yet"}
+          </p>
+
+          <p className="mt-2 max-w-md text-sm text-[#6B7280] dark:text-[#A3A3A3] sm:text-base">
+            {completedGoal
+              ? "Your completed savings goals will appear here."
+              : "Start tracking your future savings by adding a goal."}
+          </p>
+        </div>
       ) : (
-        (() => {
-          const filteredGoals = completedGoal
-            ? AllGoalData.filter(
-                (item) => Math.max(0, item.targetAmount - totalSaving) === 0,
-              )
-            : AllGoalData.filter(
-                (item) => Math.max(0, item.targetAmount - totalSaving) > 0,
-              );
+        /* ================= GOALS GRID ================= */
 
+        <div className="m-2 grid max-h-[400px] grid-cols-1 items-stretch gap-4 overflow-y-auto pr-2 lg:grid-cols-3">
+          {filteredGoals.map((item, index) => {
+            // ================= CALCULATIONS =================
 
-          return (
-            <div>
-              {filteredGoals.length === 0 ? (
-                <div className="text-white">
-                  {completedGoal ? (
-                    <>
-                      <div className="flex flex-col items-center justify-center  px-4 text-center">
-                        <Images photo={CompletedGoalIcon} />
+            const targetAmount = Math.max(0, Number(item.targetAmount) || 0);
 
-                        <p className="mt-4 text-xl sm:text-2xl font-semibold text-[#111827] dark:text-[#F5F5F5] m-2">
-                          No any goal completed yet
-                        </p>
-                      </div>
-                    </>
-                  ) : (
-                     <>
-                      <div className="flex flex-col items-center justify-center m-4 px-4 text-center">
-                        <Images photo={RemainingGoalIcon} />
+            const remaining = Math.max(0, targetAmount - safeTotalSaving);
 
-                        <p className="mt-4 text-xl sm:text-2xl font-semibold text-[#111827] dark:text-[#F5F5F5]">
-                          No Remaining Goal yet
-                        </p>
+            const percentage =
+              targetAmount > 0
+                ? Math.min(100, (safeTotalSaving / targetAmount) * 100)
+                : 0;
 
-                        <p className="mt-2 text-sm sm:text-base lg:text-lg text-[#6B7280] dark:text-[#A3A3A3] max-w-md">
-                          Start tracking your future goals by adding your goal
-                        </p>
-                      </div>
-                    </>
-                  )}
-                </div>
-              ) : (
-                filteredGoals.map((item, index) => {
-                  const remaining = Math.max(
-                    0,
-                    item.targetAmount - totalSaving,
-                  );
-                  const percentage = Math.min(
-                    100,
-                    (totalSaving / item.targetAmount) * 100,
-                  );
+            const barColor = darkMode
+              ? DarkModeColors[index % DarkModeColors.length]
+              : LightModeColors[index % LightModeColors.length];
 
-                  const barColor = darkMode
-                    ? DarkModeColors[index % DarkModeColors.length]
-                    : LightModeColors[index % LightModeColors.length];
+            return (
+              <>
+                {/* ================= GOAL CARD ================= */}
 
-                  return (
-                    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 m-2 overflow-y-auto max-h-[400px] pr-2">
-                    <div
-                      key={item._id}
-                      className="p-2 rounded-2xl border border-[#b1b1b1] bg-[#FFFFFF] 
-                       dark:bg-[#1A1A1A] dark:border-[#262626] 
-                       transition-all duration-200 hover:-translate-y-1 
-                       dark:hover:border-[#333333]"
+                <div
+                  key={item._id}
+                  className="flex w-full min-w-0 flex-col rounded-2xl border border-[#b1b1b1] bg-white p-4 transition-all duration-200 hover:-translate-y-1 dark:border-[#262626] dark:bg-[#1A1A1A] dark:hover:border-[#333333]"
+                >
+                  {/* ================= GOAL HEADER ================= */}
+
+                  <div className="flex w-full min-w-0 items-center justify-between gap-3">
+                    {/* Goal Number */}
+                    <h3 className="shrink-0 text-sm  tracking-tight text-[#111827] dark:text-white sm:text-lg">
+                      {`GOAL ${index + 1}`}
+                    </h3>
+
+                    {/* Action Buttons */}
+                    <div className="ml-auto flex shrink-0 items-center gap-2">
+                      {/* Edit Button */}
+                      <button
+                        type="button"
+                        aria-label={`Edit ${item.goalName}`}
+                        onClick={() => openEditForm(item)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-blue-200 text-blue-600 transition-colors hover:bg-blue-50 dark:border-blue-900 dark:text-blue-400 dark:hover:bg-blue-950/30"
+                      >
+                        <Pencil size={18} />
+                      </button>
+
+                      {/* Delete Button */}
+                      <button
+                        type="button"
+                        aria-label={`Delete ${item.goalName}`}
+                        onClick={() => handleDelete(item._id)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 text-red-600 transition-colors hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/30"
+                      >
+                        <Trash2 size={18} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* ================= GOAL NAME ================= */}
+
+                  <div className="mt-2 min-w-0">
+                    <h3
+                      className="break-words text-lg font-semibold tracking-tight sm:text-[22px]"
+                      style={{ color: barColor }}
                     >
-                      <div className="sm:py-3">
-                        <div className="flex justify-between items-center">
-                          <div className="flex items-center gap-2">
-                            <h3 className="text-[18px] sm:text-[22px] font-semibold text-[#111827] dark:text-white tracking-tight">
-                              {item.goalName}
-                            </h3>
-                            <p className="text-[10px] sm:text-[18px] mt-1 text-[#52525B] dark:text-[#A1A1AA]">
-                              {item.description && `[ ${item.description} ]`}
-                            </p>
-                          </div>
+                      {item.goalName}
+                    </h3>
+                  </div>
 
-                          <div className="flex gap-3">
-                            <button
-                              className="w-8 sm:w-10 sm:h-8 rounded-lg flex items-center justify-center bg-[#8365651A] hover:bg-[#83656533] dark:bg-[#83656533] dark:hover:bg-[#83656555] text-[#836565] dark:text-[#A78686] transition duration-200"
-                              onClick={() => openEditForm(item)}
-                            >
-                              <FaRegEdit className="w-4 h-4 sm:w-5 sm:h-5" />
-                            </button>
+                  {/* ================= PROGRESS ================= */}
 
-                            <button
-                              className="w-8 sm:w-10 sm:h-8 rounded-lg flex items-center justify-center bg-[#FF6B6B1A] hover:bg-[#FF6B6B33] dark:bg-[#FF6B6B1A] dark:hover:bg-[#FF6B6B33] text-[#FF6B6B] transition duration-200"
-                              onClick={() => handleDelete(item._id)}
-                            >
-                              <MdDelete className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
+                  <div className="mt-3">
+                    {/* Progress Bar */}
+                    <div
+                      className="h-2 w-full overflow-hidden rounded-full bg-[#EAEAEA] dark:bg-[#27272A]"
+                      role="progressbar"
+                      aria-label={`${item.goalName} progress`}
+                      aria-valuenow={percentage}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <div
+                        className="h-full rounded-full transition-all duration-700 ease-out"
+                        style={{
+                          width: animated ? `${percentage}%` : "0%",
+                          backgroundColor: barColor,
+                        }}
+                      />
+                    </div>
 
-                      <div className="w-full h-2 rounded-full bg-[#EAEAEA] dark:bg-[#27272A] overflow-hidden mb-1">
-                        <div
-                          key={`${item._id}-${completedGoal}`}
-                          className="h-2 rounded-full transition-all duration-700 ease-out"
-                          style={{
-                            width: animated ? `${percentage}%` : "0%",
-                            backgroundColor: barColor,
-                          }}
+                    {/* Percentage */}
+                    <p className="mt-1 text-sm text-[#52525B] dark:text-[#A1A1AA] sm:text-base">
+                      {percentage.toFixed(2)}% Complete
+                    </p>
+                  </div>
+
+                  {/* ================= FINANCIAL DETAILS ================= */}
+
+                  <div className="mt-4 flex flex-col gap-1 font-medium">
+                    {/* Remaining Amount */}
+                    <div className="flex flex-wrap items-center gap-x-2">
+                      <p className="text-sm text-[#111827] dark:text-white sm:text-base">
+                        Remaining Amount:
+                      </p>
+
+                      <p className="text-sm font-bold text-blue-600 dark:text-blue-400 sm:text-base">
+                        ₹{" "}
+                        <CountUp
+                          end={remaining}
+                          formattingFn={(value) =>
+                            value.toLocaleString("en-IN")
+                          }
+                          duration={0.8}
                         />
-                      </div>
-
-                      <span className="text-[#52525B] dark:text-[#A1A1AA]">
-                        {percentage.toFixed(2)} % Complete
-                      </span>
-
-                      <div className="mt-4 font-medium gap-3 sm:flex flex-col justify-center">
-                        <div className="flex gap-1">
-                          <p className="text-[#111827] dark:text-white">
-                            Remaining Amount :
-                          </p>
-                          <p className="text-blue-600 dark:text-blue-400 font-bold ">
-                            ₹{" "}
-                            <CountUp
-                              end={remaining}
-                              formattingFn={(value) =>
-                                value.toLocaleString("en-IN")
-                              }
-                              duration={0.8}
-                            />
-                          </p>
-                        </div>
-                        <div className="flex gap-1">
-                          <p className="text-[#111827] dark:text-white">
-                            Targeting Amount :
-                          </p>
-                          <p className="text-red-600 dark:text-red-400 font-bold">
-                            ₹{" "}
-                            <CountUp
-                              end={item.targetAmount}
-                              formattingFn={(value) =>
-                                value.toLocaleString("en-IN")
-                              }
-                              duration={0.8}
-                            />
-                          </p>
-                        </div>
-                      </div>
+                      </p>
                     </div>
+
+                    {/* Target Amount */}
+                    <div className="flex flex-wrap items-center gap-x-2">
+                      <p className="text-sm text-[#111827] dark:text-white sm:text-base">
+                        Target Amount:
+                      </p>
+
+                      <p className="text-sm font-bold text-red-600 dark:text-red-400 sm:text-base">
+                        ₹{" "}
+                        <CountUp
+                          end={targetAmount}
+                          formattingFn={(value) =>
+                            value.toLocaleString("en-IN")
+                          }
+                          duration={0.8}
+                        />
+                      </p>
                     </div>
-                  );
-                })
-              )}
-            </div>
-          );
-        })()
+                  </div>
+
+                  {/* ================= DESCRIPTION ================= */}
+                  {/* ================= DESCRIPTION ================= */}
+
+                  <div className="mt-4 min-w-0">
+                    <div className="border-t border-[#E5E7EB] pt-3 dark:border-[#333333]">
+                      {/* Description Label */}
+                      <p className="mb-1 text-xs font-semibold text-[#71717A] dark:text-[#A1A1AA]">
+                        Description
+                      </p>
+
+                      {/* Description Content */}
+                      <p
+                        className={`break-words text-xs leading-relaxed sm:text-sm ${
+                          item.description?.trim()
+                            ? "text-[#52525B] dark:text-[#D4D4D8]"
+                            : "italic text-[#A1A1AA] dark:text-[#71717A]"
+                        }`}
+                      >
+                        {item.description?.trim() || "No description provided."}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </>
+            );
+          })}
+        </div>
       )}
     </>
   );
 }
+
 export default GoalProgress;

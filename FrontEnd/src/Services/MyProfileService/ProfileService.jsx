@@ -80,3 +80,46 @@ export const deleteProfileImage = async () => {
     throw error;
   }
 };
+
+export const updateProfileName = async (name) => {
+  const response = await fetch(
+    `${API_BASE}/profile/update-name`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({ name }),
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || "Failed to update name");
+  }
+
+  return data;
+};
+
+export const deleteAccount = async () => {
+  const response = await fetch(`${API_BASE}/profile/delete-account`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  const contentType = response.headers.get("content-type");
+
+  if (!contentType?.includes("application/json")) {
+    throw new Error(`Invalid server response: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || "Failed to delete account");
+  }
+
+  return data;
+};

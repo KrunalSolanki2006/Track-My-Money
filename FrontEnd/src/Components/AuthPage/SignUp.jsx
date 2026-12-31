@@ -4,11 +4,14 @@ import { signUp } from "../../Services/AuthService/AuthServices";
 import Images from "../../Image";
 import appIcon from "../../Images/appicon.png";
 import { IoMdArrowBack } from "react-icons/io";
-import { FiMail, FiUser, FiLock, FiEye } from "react-icons/fi";
+import { FiMail, FiUser, FiLock } from "react-icons/fi";
 import TextType from "./TextType";
+import toast from "react-hot-toast";
 
 function SignUp() {
   const navigate = useNavigate();
+
+  const [signingUp, setsigningUp] = useState(false);
 
   const [signupData, setSignupData] = useState({
     name: "",
@@ -16,8 +19,6 @@ function SignUp() {
     password: "",
     confirmpassword: "",
   });
-
-  
 
   const [errors, setErrors] = useState([]);
 
@@ -34,9 +35,49 @@ function SignUp() {
   setErrors([]);
 
   try {
-    await signUp(signupData);
+    setsigningUp(true);
+    const res = await signUp(signupData);
 
-    navigate("/SignIn");
+    const isDarkMode = document.documentElement.classList.contains("dark");
+
+if (res.success) {
+  toast.success("Your account has been created successfully! 🎉", {
+    duration: 4500,
+    position: "top-center",
+
+    style: {
+      background: isDarkMode ? "#1C3028" : "#F0F7F1",
+      color: isDarkMode ? "#D1F0DA" : "#365C46",
+
+      border: isDarkMode
+        ? "1px solid #365A46"
+        : "1px solid #C8DEC9",
+
+      borderLeft: isDarkMode
+        ? "4px solid #8FC9A3"
+        : "4px solid #6B9B78",
+
+      borderRadius: "14px",
+      padding: "15px 20px",
+      fontSize: "14px",
+      fontWeight: "500",
+      lineHeight: "1.6",
+
+      boxShadow: isDarkMode
+        ? "0 8px 28px rgba(0, 0, 0, 0.3)"
+        : "0 8px 24px rgba(54, 92, 70, 0.12)",
+
+      maxWidth: "420px",
+    },
+
+    iconTheme: {
+      primary: isDarkMode ? "#8FC9A3" : "#6B9B78",
+      secondary: isDarkMode ? "#1C3028" : "#F0F7F1",
+    },
+  });
+}
+    
+  navigate("/SignIn")
   } catch (err) {
     if (err?.errors) {
       setErrors(err.errors);
@@ -45,7 +86,9 @@ function SignUp() {
     } else {
       setErrors([{ msg: "Signup failed" }]);
     }
-  }
+  } finally {
+      setsigningUp(false);
+    }
 };
 
   return (
@@ -211,11 +254,13 @@ function SignUp() {
 
                    <button
                       type="submit"
-                      className="px-6 h-10 min-[900px]:h-11 w-full rounded-lg  font-semibold text-white 
-                           bg-[#836565] hover:bg-[#6B4F4F] dark:bg-[#674646] dark:hover:bg-[#613939] 
-                           shadow-md hover:shadow-lg transition duration-200 text-base min-[900px]:text-lg mt-5"
-                    >
-                      Create Account
+                       disabled={signingUp}
+                  className={`mt-5 w-full h-10 lg:h-11 rounded-lg font-semibold text-white shadow-md transition duration-200 text-base min-[900px]:text-lg ${ 
+                  signingUp
+                  ? "bg-[#836565]/60 dark:bg-[#674646]/60 cursor-not-allowed"
+                 : "bg-[#836565] hover:bg-[#6B4F4F] dark:bg-[#674646] dark:hover:bg-[#613939] hover:shadow-lg cursor-pointer"}`}
+                >
+                  {signingUp ? "Creating Account..." : "Create Account"}
                     </button>
 
                   <div className="mt-6  text-center">
@@ -231,9 +276,6 @@ function SignUp() {
 
                    
                   </div>
-
-                  
-                 
                 </form>
               
            </div>

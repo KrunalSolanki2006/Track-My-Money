@@ -61,6 +61,7 @@ function CustomGroupsDashBoard() {
   const [error, setError] = useState("");
   const [actionId, setActionId] = useState("");
   const [selectedGroupId, setSelectedGroupId] = useState(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   const [editingGroup, setEditingGroup] = useState(null);
   const [editName, setEditName] = useState("");
@@ -107,6 +108,37 @@ function CustomGroupsDashBoard() {
       setSavingGroup(false);
     }
   };
+
+  const textColors = [
+    "#16A34A",
+    "#2563EB",
+    "#F97316",
+    "#FACC15",
+    "#14B8A6",
+    "#EF4444",
+    "#E11D48",
+    "#EC4899",
+    "#6366F1",
+    "#8B5CF6",
+    "#0EA5E9",
+    "#22C55E",
+    "#64748B",
+    "#65A30D",
+    "#A855F7",
+  ];
+
+  const groupNumbers = useMemo(() => {
+  const sortedGroups = [...groups].sort(
+    (a, b) => new Date(a.createdAt) - new Date(b.createdAt)
+  );
+
+  return Object.fromEntries(
+    sortedGroups.map((group, index) => [
+      group._id,
+      index + 1,
+    ])
+  );
+}, [groups]);
 
   const handleDeleteGroup = async (event, group) => {
     event.stopPropagation();
@@ -220,6 +252,7 @@ function CustomGroupsDashBoard() {
     return (
       <CustomGroupDetails
         groupId={selectedGroupId}
+        groupNumber={groupNumbers[selectedGroupId] ?? 1}
         onBack={() => setSelectedGroupId(null)}
       />
     );
@@ -376,7 +409,7 @@ function CustomGroupsDashBoard() {
                     onClick={() => setFilter(status)}
                     className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium capitalize transition sm:flex-none ${
                       filter === status
-                        ? "bg-[#6B4F4F] text-white"
+                        ? "bg-[#836565]/60 dark:bg-[#674646]/60 text-white"
                         : "border border-gray-200 text-gray-600 hover:bg-gray-100 dark:border-[#262626] dark:text-gray-300 dark:hover:bg-[#1A1A1A]"
                     }`}
                   >
@@ -463,7 +496,7 @@ function CustomGroupsDashBoard() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
-                  {filteredGroups.map((group) => (
+                  {filteredGroups.map((group, index) => (
                     <article
                       key={group._id}
                       onClick={() => setSelectedGroupId(group._id)}
@@ -475,49 +508,84 @@ function CustomGroupsDashBoard() {
                       }}
                       role="link"
                       tabIndex={0}
-                      className="group cursor-pointer rounded-2xl border border-[#b1b1b1] bg-[#FFFFFF] 
-                       dark:bg-[#1A1A1A] dark:border-[#262626] 
-                       transition-all duration-200 hover:-translate-y-1 
-                       dark:hover:border-[#333333]  sm:p-5"
+                      className="flex w-full min-w-0 flex-col rounded-2xl border border-[#b1b1b1] bg-white p-2 transition-all duration-200 hover:-translate-y-1 dark:border-[#262626] dark:bg-[#1A1A1A] dark:hover:border-[#333333]"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <div className="min-w-0 ">
-                            <h3 className="truncate font-semibold text-gray-900 dark:text-white text-2xl">
-                              Group : {group.name}
+                      <div className="flex  items-start justify-between gap-3">
+                        <div className="flex w-full flex-col min-w-0">
+                          <div className="flex w-full items-center justify-between gap-2 border-b border-gray-100 p-2 dark:border-[#262626]">
+                            <h3 className="text-gray-900 dark:text-white text-2xl">
+                              {`GROUP : ${groupNumbers[group._id]}`}
                             </h3>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">
-                              Created{" "}
-                              {group.createdAt
-                                ? new Date(group.createdAt).toLocaleDateString(
-                                    "en-IN",
-                                    {
-                                      day: "numeric",
-                                      month: "short",
-                                      year: "numeric",
-                                    },
-                                  )
-                                : "—"}
-                            </p>
-                          </div>
-                        </div>
 
-                        <span
-                          className={`shrink-0 rounded-full px-2.5 py-1  font-medium capitalize  text-lg${
-                            group.status === "archived"
-                              ? "bg-gray-100 text-gray-600 dark:bg-[#262626] dark:text-gray-300"
-                              : "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400"
-                          }`}
-                        >
-                          {group.status || "active"}
-                        </span>
+                            <div className="gap-3 flex">
+                              {group.status !== "archived" && (
+                                <button
+                                  type="button"
+                                  onClick={(event) =>
+                                    openEditGroup(event, group)
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-lg border border-blue-200 px-2.5 py-2 text-xs font-medium text-blue-600 hover:bg-blue-50 disabled:opacity-50 dark:border-blue-900 dark:text-blue-400 dark:hover:bg-blue-950/30"
+                                >
+                                  <Pencil size={20} />
+                                </button>
+                              )}
+
+                              <button
+                                type="button"
+                                onClick={(event) =>
+                                  handleDeleteGroup(event, group)
+                                }
+                                disabled={
+                                  deletingGroupId === group._id ||
+                                  actionId === group._id
+                                }
+                                className="inline-flex  gap-1 rounded-lg border border-red-200 px-2.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/30"
+                              >
+                                {deletingGroupId === group._id ? (
+                                  <LoaderCircle
+                                    size={15}
+                                    className="animate-spin"
+                                  />
+                                ) : (
+                                  <Trash2 size={20} />
+                                )}
+                              </button>
+                            </div>
+                          </div>
+
+                          <h3
+                            className="truncate font-bold text-2xl mt-1"
+                            style={{
+                              color:
+                                textColors[
+                                  (groupNumbers[group._id] - 1) %
+                                    textColors.length
+                                ],
+                            }}
+                          >
+                            {group.name}
+                          </h3>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Created{" "}
+                            {group.createdAt
+                              ? new Date(group.createdAt).toLocaleDateString(
+                                  "en-IN",
+                                  {
+                                    day: "numeric",
+                                    month: "short",
+                                    year: "numeric",
+                                  },
+                                )
+                              : "—"}
+                          </p>
+                        </div>
                       </div>
 
-                      <p className="mt-4 min-h-10 text-sm leading-5 text-gray-500 dark:text-gray-400">
+                      <p className="mt-4 min-h-10 text-sm leading-5 text-gray-900 dark:text-white">
                         {group.description || "No description added."}
                       </p>
 
-                      <div className="mt-5 grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-2 gap-3">
                         <div className="rounded-xl bg-gray-50 p-3 dark:bg-[#151515] border border-gray-600">
                           <p className="text-xs md:text-lg lg:text-xl text-gray-500 dark:text-gray-400">
                             Total spent
@@ -541,7 +609,7 @@ function CustomGroupsDashBoard() {
                         </div>
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4 dark:border-[#262626]">
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-2 dark:border-[#262626]">
                         <div className="flex flex-wrap items-center gap-3">
                           <button
                             type="button"
@@ -552,7 +620,7 @@ function CustomGroupsDashBoard() {
                               actionId === group._id ||
                               deletingGroupId === group._id
                             }
-                            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-gray-500 hover:bg-gray-100 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-[#262626]"
+                            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium  hover:bg-gray-100 disabled:opacity-50  dark:hover:bg-[#262626] text-gray-900 dark:text-white"
                           >
                             {actionId === group._id ? (
                               <LoaderCircle
@@ -568,37 +636,6 @@ function CustomGroupsDashBoard() {
                               ? "Restore"
                               : "Archive"}
                           </button>
-
-                          {group.status !== "archived" && (
-                            <button
-                              type="button"
-                              onClick={(event) => openEditGroup(event, group)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-blue-200 px-2.5 py-2 text-xs font-medium text-blue-600 hover:bg-blue-50 disabled:opacity-50 dark:border-blue-900 dark:text-blue-400 dark:hover:bg-blue-950/30"
-                            >
-                              <Pencil size={15} />
-                              Edit
-                            </button>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={(event) => handleDeleteGroup(event, group)}
-                            disabled={
-                              deletingGroupId === group._id ||
-                              actionId === group._id
-                            }
-                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/30"
-                          >
-                            {deletingGroupId === group._id ? (
-                              <LoaderCircle
-                                size={15}
-                                className="animate-spin"
-                              />
-                            ) : (
-                              <Trash2 size={15} />
-                            )}
-                            Delete
-                          </button>
                         </div>
 
                         <button
@@ -606,6 +643,7 @@ function CustomGroupsDashBoard() {
                           onClick={(event) => {
                             event.stopPropagation();
                             setSelectedGroupId(group._id);
+                            setSelectedIndex(index);
                           }}
                           className="inline-flex items-center gap-1 text-sm font-semibold text-[#836565] dark:text-[#b09494] rounded-md"
                         >
@@ -682,42 +720,42 @@ function CustomGroupsDashBoard() {
               </div>
 
               <div className="m-[4%]">
-              <div>
-                <label
-                  htmlFor="edit-group-name"
-                  className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  Group Name
-                </label>
-                <input
-                  id="edit-group-name"
-                  type="text"
-                  required
-                  maxLength={100}
-                  value={editName}
-                  onChange={(event) => setEditName(event.target.value)}
-                  className="border px-3 py-2 w-full rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA]"
-                  placeholder="Enter group name"
-                />
-              </div>
+                <div>
+                  <label
+                    htmlFor="edit-group-name"
+                    className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  >
+                    Group Name
+                  </label>
+                  <input
+                    id="edit-group-name"
+                    type="text"
+                    required
+                    maxLength={100}
+                    value={editName}
+                    onChange={(event) => setEditName(event.target.value)}
+                    className="border px-3 py-2 w-full rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA]"
+                    placeholder="Enter group name"
+                  />
+                </div>
 
-              <div>
-                <label
-                  htmlFor="edit-group-description"
-                  className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
-                >
-                  Description
-                </label>
-                <textarea
-                  id="edit-group-description"
-                  rows={4}
-                  maxLength={500}
-                  value={editDescription}
-                  onChange={(event) => setEditDescription(event.target.value)}
-                  className="border px-3 py-2 w-full rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA]"
-                  placeholder="Describe this group (optional)"
-                />
-              </div>
+                <div>
+                  <label
+                    htmlFor="edit-group-description"
+                    className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                  >
+                    Description
+                  </label>
+                  <textarea
+                    id="edit-group-description"
+                    rows={4}
+                    maxLength={500}
+                    value={editDescription}
+                    onChange={(event) => setEditDescription(event.target.value)}
+                    className="border px-3 py-2 w-full rounded-lg border-[#D6C2C2] dark:border-[#3A2F2F] bg-[#FFFFFF] dark:bg-[#171717] text-gray-700 dark:text-[#FAFAFA]"
+                    placeholder="Describe this group (optional)"
+                  />
+                </div>
               </div>
 
               <div className="flex justify-between">

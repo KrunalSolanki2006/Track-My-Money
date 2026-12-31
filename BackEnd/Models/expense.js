@@ -52,4 +52,8 @@ const ExpenseSchema = new mongoose.Schema(
 ExpenseSchema.index({ userId: 1, date: 1 });
 ExpenseSchema.index({ userId: 1, groupId: 1, date: 1 });
 
-export default mongoose.model("ExpenseData", ExpenseSchema);
+const ExpenseData =
+  mongoose.models.ExpenseData ||
+  mongoose.model("ExpenseData", ExpenseSchema);
+
+export default ExpenseData;

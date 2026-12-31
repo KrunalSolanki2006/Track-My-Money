@@ -5,15 +5,16 @@ import { useNavigate, NavLink, Link } from "react-router-dom";
 import { signIn } from "../../Services/AuthService/AuthServices";
 import { CommonContext } from "../../Context/CommonContext";
 import { IoMdArrowBack } from "react-icons/io";
-import { FiMail, FiUser, FiLock, FiEye } from "react-icons/fi";
+import { FiMail, FiLock, } from "react-icons/fi";
 import TextType from "./TextType";
 import { getProfileData } from "../../Services/MyProfileService/ProfileService";
 
 function SignIn() {
   const [errors, setErrors] = useState([]);
+  const [signing, setsigning] = useState(false);
   const [formData, setFormData] = useState({ email: "", password: "" });
   const navigate = useNavigate();
-  const { setIsLoggedIn,setUserInfo } = useContext(CommonContext);
+  const { setIsLoggedIn, setUserInfo } = useContext(CommonContext);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -24,10 +25,11 @@ function SignIn() {
     setErrors([]);
 
     try {
+      setsigning(true);
       await signIn(formData);
-      const userInfo = await getProfileData()
-    
-      setUserInfo(userInfo)
+      const userInfo = await getProfileData();
+
+      setUserInfo(userInfo);
       setIsLoggedIn(true);
       navigate("/Dashboard");
     } catch (err) {
@@ -36,6 +38,8 @@ function SignIn() {
       } else {
         setErrors([{ msg: err?.message || "Login failed" }]);
       }
+    } finally {
+      setsigning(false);
     }
   };
 
@@ -64,23 +68,13 @@ function SignIn() {
           <div className="w-15 h-15 md:w-18 md:h-18 lg:w-20 lg:h-20">
             <Images photo={appIcon} alt="App Icon" />
           </div>
-        <TextType
-  className="
-    text-2xl md:text-4xl lg:text-5xl font-semibold
-    bg-gradient-to-r
-    from-[#7A5A5A] via-[#9A7B7B] to-[#C8A5A5]
-    dark:from-[#E8DADA] dark:via-[#C9A3A3] dark:to-[#9A7B7B]
-    bg-clip-text text-transparent
-    leading-relaxed
-    inline-block  
-    
-  "
-  texts={["Track My Money"]}
-  speed={90}
-  pauseDuration={1500}
-  cursorCharacter="|"
-/>
-
+          <TextType
+            className="text-2xl md:text-4xl lg:text-5xl font-semibold bg-gradient-to-r from-[#7A5A5A] via-[#9A7B7B] to-[#C8A5A5] dark:from-[#E8DADA] dark:via-[#C9A3A3] dark:to-[#9A7B7B] bg-clip-text text-transparent leading-relaxed inline-block"
+            texts={["Track My Money"]}
+            speed={90}
+            pauseDuration={1500}
+            cursorCharacter="|"
+          />
         </div>
 
         <div>
@@ -161,11 +155,13 @@ function SignIn() {
 
                 <button
                   type="submit"
-                  className="mt-5 w-full h-10 lg:h-11  rounded-lg  font-semibold text-white 
-                           bg-[#836565] hover:bg-[#6B4F4F] dark:bg-[#674646] dark:hover:bg-[#613939] 
-                           shadow-md hover:shadow-lg transition duration-200 text-base min-[900px]:text-lg"
+                  disabled={signing}
+                  className={`mt-5 w-full h-10 lg:h-11 rounded-lg font-semibold text-white shadow-md transition duration-200 text-base min-[900px]:text-lg ${ 
+                  signing
+                  ? "bg-[#836565]/60 dark:bg-[#674646]/60 cursor-not-allowed"
+                 : "bg-[#836565] hover:bg-[#6B4F4F] dark:bg-[#674646] dark:hover:bg-[#613939] hover:shadow-lg cursor-pointer"}`}
                 >
-                  Sign In
+                  {signing ? "Signing..." : "Sign In"}
                 </button>
               </form>
 

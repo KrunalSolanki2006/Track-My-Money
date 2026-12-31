@@ -36,9 +36,10 @@ const customGroupSchema = new mongoose.Schema(
   }
 );
 
-const CustomGroup = mongoose.model(
-  "CustomGroup",
-  customGroupSchema
-);
+
+const CustomGroup =
+  mongoose.models.CustomGroup ||
+  mongoose.model("CustomGroup", customGroupSchema);
 
 export default CustomGroup;
+

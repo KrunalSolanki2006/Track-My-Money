@@ -29,6 +29,70 @@ function SideManu() {
 
   const navigate = useNavigate();
 
+  // ================= NAVIGATION ITEMS =================
+
+const navigationItems = [
+  {
+    name: "Dashboard",
+    path: "/Dashboard",
+    icon: LayoutDashboard,
+    protected: false,
+  },
+  {
+    name: "Expense",
+    path: "/Expense",
+    icon: ReceiptText,
+    protected: true,
+  },
+  {
+    name: "Budgets",
+    path: "/Budgets",
+    icon: WalletCards,
+    protected: true,
+  },
+  {
+    name: "Custom Groups",
+    path: "/custom-groups",
+    icon: FolderKanban,
+    protected: true,
+  },
+  {
+    name: "Savings",
+    path: "/Saving",
+    icon: PiggyBank,
+    protected: true,
+  },
+  {
+    name: "MyProfile",
+    path: "/MyProfile",
+    icon: UserRound,
+    protected: true,
+  },
+];
+
+// ================= REUSABLE NAVLINK STYLE =================
+
+const navLinkClass = ({ isActive }) => `
+  group
+  flex
+  items-center
+  gap-3
+  rounded-xl
+  px-4
+  py-3
+  text-base
+  font-semibold
+  transition-all
+  duration-200
+  hover:translate-x-1
+
+  ${
+    isActive
+      ? "bg-[#8365651A] text-[#6B4F4F] shadow-sm dark:bg-[#83656533] dark:text-[#F5F5F5]"
+      : "text-[#111827] dark:text-[#D4D4D4] hover:bg-[#F5EDED] dark:hover:bg-[#1A1A1A]"
+  }
+`;
+
   const handleLogout = async () => {
     try {
       await userLogout();
@@ -47,188 +111,108 @@ function SideManu() {
   };
 
   return (
-    <>
-      {/* Mobile Menu Button */}
-      <div
-        className={`
-    fixed top-0 left-0 z-20 lg:z-0
-      landscape:w-64 overflow-y-auto  h-178 shrink-0 
-    bg-[#FFFFFF] dark:bg-[#0B0B0C]
-    border border-[#b1b1b1]
-    dark:border-[#262626]
-    p-3
+   <aside
+    className={`
+      fixed inset-y-0 left-0 z-50
+      flex h-dvh w-64 shrink-0 flex-col
+      overflow-hidden
+      border border-[#b1b1b1]
+      bg-white
+      dark:border-[#262626]
+      dark:bg-[#0B0B0C]
 
-    transform transition-transform duration-300
+      transform transition-transform duration-300
 
-    ${open ? "translate-x-0" : "-translate-x-full"}
+      ${open ? "translate-x-0" : "-translate-x-full"}
 
-   min-[900px]:translate-x-0
-   min-[900px]:static
-   min-[900px]:rounded-2xl
-   min-[900px]:m-2
-   min-[900px]:mr-1
-  `}
+      min-[900px]:static
+      min-[900px]:m-2
+      min-[900px]:mr-1
+      min-[900px]:h-[calc(100dvh-16px)]
+      min-[900px]:translate-x-0
+      min-[900px]:rounded-2xl
+    `}
+  >
+    {/* ================= MOBILE CLOSE BUTTON ================= */}
+
+    <div className="flex justify-end p-3 min-[900px]:hidden">
+      <button
+        type="button"
+        aria-label="Close sidebar"
+        onClick={() => setOpen(false)}
+        className="rounded-lg p-1 text-[#6B4F4F] transition-colors hover:bg-[#F5EDED] dark:text-[#D4D4D4] dark:hover:bg-[#262626]"
       >
-        <div className="flex justify-end min-[900px]:hidden  ">
-          <button
-            className="text-[#6B4F4F] dark:text-[#D4D4D4] hover:bg-[#F5EDED] dark:hover:bg-[#737373]"
-            onClick={() => setOpen(false)}
-          >
-            <X size={28} />
-          </button>
-        </div>
-        <div className="flex flex-col items-center">
-          <div className="mb-2 mt-3">
-            <Images photo={appIcon} />
-          </div>
+        <X size={26} />
+      </button>
+    </div>
 
-          <p
-  className="
-    text-3xl font-semibold
-    bg-gradient-to-r
-    from-[#7A5A5A]
-    via-[#9A7B7B]
-    to-[#C8A5A5]
-    dark:from-[#E8DADA]
-    dark:via-[#C9A3A3]
-    dark:to-[#9A7B7B]
-    bg-clip-text text-transparent
-  "
->
-  Track My Money
-</p>
-        </div>
+    {/* ================= LOGO ================= */}
 
-        <ul className="mt-10">
-          <li>
-            <NavLink
-              to="/Dashboard"
-              className={({ isActive }) =>
-                ` hover:translate-x-1 group flex items-center pl-6 p-2 m-2 rounded-xl text-lg font-semibold transition-all duration-200 
-            ${
-              isActive
-                ? "bg-[#8365651A] dark:bg-[#83656533] text-[#6B4F4F] dark:text-[#F5F5F5] shadow-sm"
-                : "text-[#111827] dark:text-[#D4D4D4]"
-            }`
-              }
-              onClick={() => setOpen(false)}
-            >
-              <LayoutDashboard className="mr-3 w-5 h-5" />
-              Dashboard
-            </NavLink>
-          </li>
+    <div className="flex flex-col items-center ">
+      <Images photo={appIcon} />
 
-          {isLoggedIn && (
-            <>
-              <li>
+      <p
+        className="
+        mb-5
+          bg-gradient-to-r
+          from-[#7A5A5A]
+          via-[#9A7B7B]
+          to-[#C8A5A5]
+          bg-clip-text
+          text-center
+          text-3xl
+          font-semibold
+          text-transparent
+          dark:from-[#E8DADA]
+          dark:via-[#C9A3A3]
+          dark:to-[#9A7B7B]
+        "
+      >
+        Track My Money
+      </p>
+    </div>
+
+    {/* ================= SCROLLABLE NAVIGATION ================= */}
+
+    <nav className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-3 scrollbar-thin">
+      <ul className="space-y-1">
+        {navigationItems
+          .filter((item) => !item.protected || isLoggedIn)
+          .map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <li key={item.path}>
                 <NavLink
-                  to="/Expense"
-                  className={({ isActive }) => `
-                 hover:translate-x-1 group flex items-center pl-6 p-2 m-2 rounded-xl text-lg font-semibold transition-all duration-200 
-               ${
-                 isActive
-                   ? "bg-[#8365651A] dark:bg-[#83656533] text-[#6B4F4F] dark:text-[#F5F5F5] shadow-sm"
-                   : "text-[#111827] dark:text-[#D4D4D4]"
-               }`}
+                  to={item.path}
+                  className={navLinkClass}
                   onClick={() => setOpen(false)}
                 >
-                  <ReceiptText className="mr-3  w-5 h-5" />
-                  Expense
+                  <Icon
+                    size={20}
+                    className="shrink-0 text-[#111827] transition-transform duration-200 group-hover:scale-110 dark:text-white "
+                  />
+
+                  <span className="text-lg">{item.name}</span>
                 </NavLink>
               </li>
+            );
+          })}
 
-              <li>
-                <NavLink
-                  to="/Budgets"
-                  className={({ isActive }) =>
-                    ` hover:translate-x-1 group flex items-center pl-6 p-2 m-2 rounded-xl text-lg font-semibold transition-all duration-200
-                ${
-                  isActive
-                    ? "bg-[#8365651A] dark:bg-[#83656533] text-[#6B4F4F] dark:text-[#F5F5F5] shadow-sm"
-                    : "text-[#111827] dark:text-[#D4D4D4]"
-                }`
-                  }
-                  onClick={() => setOpen(false)}
-                >
-                  <WalletCards className="mr-3  w-5 h-5" />
-                  Budgets
-                </NavLink>
-              </li>
+        {/* ================= AUTH LINKS ================= */}
 
-               <li>
-            <NavLink
-              to="/custom-groups"
-              className={({ isActive }) =>
-                ` hover:translate-x-1 group flex items-center pl-6 p-2 m-2 rounded-xl text-lg font-semibold transition-all duration-200 
-            ${
-              isActive
-                ? "bg-[#8365651A] dark:bg-[#83656533] text-[#6B4F4F] dark:text-[#F5F5F5] shadow-sm"
-                : "text-[#111827] dark:text-[#D4D4D4]"
-            }`
-              }
-              onClick={() => setOpen(false)}
-            >
-              <FolderKanban className="mr-3 w-5 h-5" />
-              Custom Groups
-            </NavLink>
-          </li>
-
-               <li>
-                <NavLink
-                  to="/Saving"
-                  className={({ isActive }) =>
-                    ` hover:translate-x-1 group flex items-center pl-6 p-2 m-2 rounded-xl text-lg font-semibold transition-all duration-200
-                ${
-                  isActive
-                    ? "bg-[#8365651A] dark:bg-[#83656533] text-[#6B4F4F] dark:text-[#F5F5F5] shadow-sm"
-                    : "text-[#111827] dark:text-[#D4D4D4]"
-                }`
-                  }
-                  onClick={() => setOpen(false)}
-                >
-                  <PiggyBank className="mr-3  w-5 h-5" />
-                  Savings
-                </NavLink>
-              </li>
-
-
-              <li>
-                <NavLink
-                  to="/MyProfile"
-                  className={({ isActive }) =>
-                    ` hover:translate-x-1 group flex items-center pl-6 p-2 m-2 rounded-xl text-lg font-semibold transition-all duration-200
-                ${
-                  isActive
-                    ? "bg-[#8365651A] dark:bg-[#83656533] text-[#6B4F4F] dark:text-[#F5F5F5] shadow-sm"
-                    : "text-[#111827] dark:text-[#D4D4D4]"
-                }`
-                  }
-                  onClick={() => setOpen(false)}
-                >
-                  <UserRound className="mr-3  w-5 h-5" />
-                  MyProfile
-                </NavLink>
-              </li>
-            </>
-          )}
-        </ul>
-
-        {!isLoggedIn ? (
+        {!isLoggedIn && (
           <>
             <li>
               <NavLink
                 to="/SignUp"
-                className={({ isActive }) =>
-                  ` hover:translate-x-1 group flex items-center pl-6 p-2 m-2 rounded-xl text-lg font-semibold transition-all duration-200
-              ${
-                isActive
-                  ? "bg-[#8365651A] dark:bg-[#83656533] text-[#6B4F4F] dark:text-[#F5F5F5] shadow-sm"
-                  : "text-[#111827] dark:text-[#D4D4D4]"
-              }`
-                }
+                className={navLinkClass}
                 onClick={() => setOpen(false)}
               >
-                <MdLogin className="mr-3  w-5 h-5" />
+                <MdLogin
+                  size={20}
+                  className="shrink-0 text-[#836565] dark:text-[#A78686]"
+                />
                 Sign Up
               </NavLink>
             </li>
@@ -236,37 +220,55 @@ function SideManu() {
             <li>
               <NavLink
                 to="/SignIn"
-                className={({ isActive }) =>
-                  ` hover:translate-x-1 group flex items-center pl-6 p-2 m-2 rounded-xl text-lg font-semibold transition-all duration-200
-              ${
-                isActive
-                  ? "bg-[#8365651A] dark:bg-[#83656533] text-[#6B4F4F] dark:text-[#F5F5F5] shadow-sm"
-                  : "text-[#111827] dark:text-[#D4D4D4]"
-              }`
-                }
+                className={navLinkClass}
                 onClick={() => setOpen(false)}
               >
-                <MdLogin className="mr-3  w-5 h-5" />
+                <MdLogin
+                  size={20}
+                  className="shrink-0 text-[#836565] dark:text-[#A78686]"
+                />
                 Sign In
               </NavLink>
             </li>
           </>
-        ) : (
-          <div className="m-2">
-            <button
-              onClick={handleLogout}
-              className="group w-full flex items-center pl-6 p-2 m-2 rounded-xl text-lg font-semibold text-[#111827] dark:text-[#D4D4D4]
-                      hover:translate-x-1 transition-all duration-200"
-            >
-              <LogOut className="mr-3 w-5 h-5 text-[#836565] dark:text-[#A78686] group-hover:scale-110 transition" />
-              Logout
-            </button>
-          </div>
         )}
+      </ul>
 
-        {open && <DarkModeToggle />}
+      {/* ================= LOGOUT ================= */}
+
+      {isLoggedIn && (
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="
+            group mt-2 flex w-full items-center gap-3
+            rounded-xl px-4 py-3
+            text-base font-semibold
+            text-[#111827]
+            transition-all duration-200
+            hover:translate-x-1
+            hover:bg-[#F5EDED]
+            dark:text-[#D4D4D4]
+            dark:hover:bg-[#1A1A1A]
+          "
+        >
+          <LogOut
+            size={20}
+            className="shrink-0 text-[#836565] transition-transform group-hover:scale-110 dark:text-[#A78686]"
+          />
+          Logout
+        </button>
+      )}
+    </nav>
+
+    {/* ================= DARK MODE TOGGLE ================= */}
+
+    {open && (
+      <div className="shrink-0 border-t border-[#E5E7EB] p-3 dark:border-[#262626]">
+        <DarkModeToggle />
       </div>
-    </>
+    )}
+  </aside>
   );
 }
 

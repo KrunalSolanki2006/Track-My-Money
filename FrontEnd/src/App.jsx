@@ -19,6 +19,7 @@ import "./App.css";
 import PrivacyPolicy from "./Components/PrivatePolicy";
 import TermsOfService from "./Components/TermsAndService";
 import CustomGroupsDashBoard from "./Components/GroupingPage/CustomGroupsdashBoard";
+import { Toaster } from "react-hot-toast";
 
 function App() {
   const { isLoggedIn, loading } = useContext(CommonContext);
@@ -111,7 +112,12 @@ function App() {
     },
   ]);
 
-  return <RouterProvider router={router} />;
+  return (
+    <>
+    <Toaster position="top-center" />
+    <RouterProvider router={router} />;
+    </>
+  )
 }
 
 export default App;

@@ -428,7 +428,7 @@ function DashBoard() {
                     </div>
 
                     <p className=" text-[#6B7280] dark:text-[#A1A1AA]   mt-1 lg:text-lg">
-                      % {Number(DataForProcess).toFixed(2)} of total budget
+                       {Number(DataForProcess).toFixed(2)} % of total budget
                     </p>
                   </>
                 )}

@@ -1,4 +1,8 @@
 import Account from "../Models/account.js";
+import Budget from "../models/Budget.js";
+import CustomGroup from "../models/customGroup.js";
+import Expense from "../models/expense.js";
+import Goal from "../models/Goal.js";
 import fs from "fs";
 import path from "path";
 
@@ -95,6 +99,83 @@ export const deleteProfileImage = async (req, res) => {
 
     res.status(500).json({
       message: "Server Error",
+    });
+  }
+};
+
+export const updateProfileName = async (req, res) => {
+  try {
+    const { name } = req.body;
+    const userId = req.user._id;
+
+    if (typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid name",
+      });
+    }
+
+    const updatedUser = await Account.findByIdAndUpdate(
+      userId,
+      { $set: { name: name.trim() } },
+      { new: true, runValidators: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Name updated successfully",
+      name: updatedUser.name,
+    });
+  } catch (error) {
+    console.error("Error updating name:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update name",
+    });
+  }
+};
+
+
+export const deleteUserAccount = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    // Delete user's associated data
+    await Expense.deleteMany({ userId });
+    await Budget.deleteMany({ userId });
+    await Goal.deleteMany({ userId });
+    await CustomGroup.deleteMany({ userId });
+
+    // Delete user account
+    const deletedAccount = await Account.findByIdAndDelete(userId);
+
+    if (!deletedAccount) {
+      return res.status(404).json({
+        success: false,
+        message: "Account not found",
+      });
+    }
+
+    res.clearCookie("token");
+
+    return res.status(200).json({
+      success: true,
+      message: "Account and associated data deleted successfully",
+    });
+  } catch (error) {
+    console.error("Error deleting account:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete account",
     });
   }
 };

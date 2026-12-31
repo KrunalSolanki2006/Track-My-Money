@@ -264,35 +264,48 @@ function Expense() {
             <div
               className="
         w-full
-        overflow-x-auto
-        overflow-y-hidden
-        scrollbar-thin
-        rounded-2xl
-        border
-        border-[#b1b1b1]
-        bg-[#FFFFFF]
-        dark:border-[#262626]
-        dark:bg-[#151515]
+    min-w-0
+    max-h-[calc(100dvh-180px)]
+    overflow-x-auto
+    overflow-y-auto
+    scrollbar-thin
+    rounded-2xl
+    border
+    border-[#b1b1b1]
+    bg-[#FFFFFF]
+    dark:border-[#262626]
+    dark:bg-[#151515]
       "
             >
               <table
                 className="
-          w-full
-          min-w-[650px]
-          sm:min-w-[720px]
-          md:min-w-[780px]
-          lg:min-w-full
-          border-collapse
+           sticky
+    top-0
+    z-10
+    bg-[#F5EDED]
+    dark:bg-[#1A1A1A]
+    border-b
+    border-[#F1F5F9]
+    dark:border-[#262626]
+     w-full
+    min-w-[650px]
+    sm:min-w-[720px]
+    md:min-w-[780px]
+    lg:min-w-full
+    border-collapse
         "
               >
                 {/* ================= HEADER ================= */}
                 <thead
                   className="
-            bg-[#F5EDED]
-            dark:bg-[#1A1A1A]
-            border-b
-            border-[#F1F5F9]
-            dark:border-[#262626]
+            sticky
+    top-0
+    z-10
+    bg-[#F5EDED]
+    dark:bg-[#1A1A1A]
+    border-b
+    border-[#F1F5F9]
+    dark:border-[#262626]
           "
                 >
                   <tr>
@@ -618,16 +631,13 @@ function Expense() {
                               title="Delete expense"
                               aria-label="Delete expense"
                               onClick={() => handleDelete(item.id)}
-                              
                               className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/30"
                             >
-                              
-                                <Trash2 size={14} />
-                              
+                              <Trash2 size={14} />
                               Delete
                             </button>
                           </div>
-                            </td>
+                        </td>
                       </tr>
                     );
                   })}
